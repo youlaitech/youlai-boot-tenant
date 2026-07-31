@@ -164,7 +164,6 @@ springdoc:
       packages-to-scan:
         - com.youlai.boot.auth.controller
         - com.youlai.boot.system.controller
-        - com.youlai.boot.file.controller
         - com.youlai.boot.codegen.controller
   default-flat-param-object: true
 

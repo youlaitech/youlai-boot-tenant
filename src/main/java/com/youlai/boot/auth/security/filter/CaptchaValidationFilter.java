@@ -6,8 +6,8 @@ import cn.hutool.json.JSONUtil;
 import com.youlai.boot.common.constant.SecurityConstants;
 import com.youlai.boot.common.result.ResultCode;
 import com.youlai.boot.framework.web.util.ResponseWriter;
-import com.youlai.boot.framework.captcha.exception.CaptchaException;
-import com.youlai.boot.framework.captcha.service.CaptchaService;
+import com.youlai.boot.auth.exception.CaptchaException;
+import com.youlai.boot.auth.service.CaptchaService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.ServletInputStream;
@@ -29,7 +29,9 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 
 /**
- * 图形验证码校验过滤器
+ * 图形验证码校验过滤器。
+ * <p>
+ * 归使用方，因为验证码规则（哪些接口需要验证码、验证码类型）因项目而异。
  */
 public class CaptchaValidationFilter extends OncePerRequestFilter {
 
@@ -44,28 +46,22 @@ public class CaptchaValidationFilter extends OncePerRequestFilter {
     public CaptchaValidationFilter(CaptchaService captchaService) {
         this.captchaService = captchaService;
     }
-/**
- * 校验验证码后放行请求
- */
 
     @Override
     public void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
 
-        // 非登录接口直接放行
         if (!LOGIN_PATH_REQUEST_MATCHER.matches(request)) {
             chain.doFilter(request, response);
             return;
         }
 
-        // 仅支持 JSON 登录
         String contentType = request.getContentType();
         if (contentType == null || !contentType.contains(MediaType.APPLICATION_JSON_VALUE)) {
             ResponseWriter.writeError(response, ResultCode.USER_VERIFICATION_CODE_ERROR);
             return;
         }
 
-        // 包装请求，保证下游可重复读取 body
         ContentCachingRequestWrapper requestWrapper = new ContentCachingRequestWrapper(request, -1);
 
         byte[] bodyBytes = StreamUtils.copyToByteArray(requestWrapper.getInputStream());
@@ -88,9 +84,6 @@ public class CaptchaValidationFilter extends OncePerRequestFilter {
         }
     }
 
-    /**
-     * Simple wrapper to allow repeated reads of the request body after we've parsed it here.
-     */
     private static class RepeatableReadRequestWrapper extends HttpServletRequestWrapper {
 
         private final byte[] cachedBody;

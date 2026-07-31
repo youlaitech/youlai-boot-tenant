@@ -7,15 +7,35 @@ import com.youlai.boot.system.service.UserService;
 import com.youlai.boot.system.service.UserSocialService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
+
 /**
- * 用户认证信息适配器（实现 framework 端口）
+ * 用户认证信息查询适配器。
+ * <p>
+ * 实现 framework 层的 {@link UserAuthenticationPort}，委托 system 层服务完成查询。
+ *
+ * @author Ray.Hao
+ * @since 3.1.0
+ * @see UserAuthenticationPort
  */
 @Component
 @RequiredArgsConstructor
 public class UserAuthenticationAdapter implements UserAuthenticationPort {
+
     private final UserService userService;
     private final UserSocialService userSocialService;
-    public SecurityUser getAuthInfoByUsername(String username) { return userService.getAuthInfoByUsername(username); }
-    public SecurityUser getAuthInfoByMobile(String mobile) { return userService.getAuthInfoByMobile(mobile); }
-    public SecurityUser getAuthInfoByOpenid(SocialPlatformEnum platform, String openid) { return userSocialService.getAuthInfoByOpenid(platform, openid); }
+
+    @Override
+    public SecurityUser getAuthInfoByUsername(String username) {
+        return userService.getAuthInfoByUsername(username);
+    }
+
+    @Override
+    public SecurityUser getAuthInfoByMobile(String mobile) {
+        return userService.getAuthInfoByMobile(mobile);
+    }
+
+    @Override
+    public SecurityUser getAuthInfoByOpenid(SocialPlatformEnum platform, String openid) {
+        return userSocialService.getAuthInfoByOpenid(platform, openid);
+    }
 }

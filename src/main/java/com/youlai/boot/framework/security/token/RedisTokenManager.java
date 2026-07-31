@@ -6,7 +6,7 @@ import cn.hutool.core.util.StrUtil;
 import com.youlai.boot.common.constant.RedisConstants;
 import com.youlai.boot.common.exception.BusinessException;
 import com.youlai.boot.common.result.ResultCode;
-import com.youlai.boot.framework.security.config.SecurityProperties;
+import com.youlai.boot.config.property.SecurityProperties;
 import com.youlai.boot.framework.security.model.AuthenticationToken;
 import com.youlai.boot.framework.security.model.OnlineUser;
 import com.youlai.boot.framework.security.model.SecurityUserDetails;

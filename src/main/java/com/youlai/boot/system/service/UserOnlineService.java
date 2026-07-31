@@ -1,6 +1,6 @@
 package com.youlai.boot.system.service;
 
-import com.youlai.boot.message.service.SseService;
+import com.youlai.boot.support.sse.SseService;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

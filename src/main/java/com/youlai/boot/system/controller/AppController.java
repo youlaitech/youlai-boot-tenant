@@ -1,6 +1,5 @@
 package com.youlai.boot.system.controller;
 
-import com.youlai.boot.auth.service.impl.WxMaAuthServiceImpl;
 import com.youlai.boot.common.result.PageResult;
 import com.youlai.boot.common.result.Result;
 import com.youlai.boot.system.model.form.AppForm;
@@ -14,7 +13,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.context.annotation.Lazy;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,7 +21,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -37,9 +34,6 @@ import org.springframework.web.bind.annotation.RestController;
 public class AppController {
 
     private final AppService appService;
-
-    @Lazy
-    private final WxMaAuthServiceImpl wxMaAuthService;
 
     @Operation(summary = "应用分页列表")
     @GetMapping
@@ -62,7 +56,6 @@ public class AppController {
     @PreAuthorize("@ss.hasPerm('sys:app:create')")
     public Result<Void> createApp(@Valid @RequestBody AppForm form) {
         boolean result = appService.saveApp(form);
-        wxMaAuthService.reloadWxMaConfigs();
         return Result.judge(result);
     }
 
@@ -74,7 +67,6 @@ public class AppController {
             @Valid @RequestBody AppForm form
     ) {
         boolean result = appService.updateApp(id, form);
-        wxMaAuthService.reloadWxMaConfigs();
         return Result.judge(result);
     }
 
@@ -85,7 +77,6 @@ public class AppController {
             @Parameter(description = "应用ID，多个以英文逗号(,)分割") @PathVariable String ids
     ) {
         appService.deleteApps(ids);
-        wxMaAuthService.reloadWxMaConfigs();
         return Result.success();
     }
 

@@ -2,22 +2,21 @@ package com.youlai.boot.system.controller;
 
 import cn.idev.excel.EasyExcel;
 import cn.idev.excel.ExcelWriter;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.youlai.boot.common.annotation.Log;
 import com.youlai.boot.common.annotation.RepeatSubmit;
 import com.youlai.boot.common.enums.ActionTypeEnum;
 import com.youlai.boot.common.enums.LogModuleEnum;
+import com.youlai.boot.common.enums.StatusEnum;
 import com.youlai.boot.framework.security.util.SecurityUtils;
 import com.youlai.boot.common.model.Option;
 import com.youlai.boot.common.result.ExcelResult;
 import com.youlai.boot.common.result.PageResult;
 import com.youlai.boot.common.result.Result;
 import com.youlai.boot.common.util.ExcelUtils;
-import com.youlai.boot.system.listener.UserImportListener;
+import com.youlai.boot.system.service.UserImportReader;
 import com.youlai.boot.system.model.form.*;
 import com.youlai.boot.system.model.form.UserImportForm;
 import com.youlai.boot.system.model.vo.UserExportVO;
-import com.youlai.boot.system.model.entity.User;
 import com.youlai.boot.system.model.query.UserQuery;
 import com.youlai.boot.system.model.vo.CurrentUserVO;
 import com.youlai.boot.system.model.vo.UserPageVO;
@@ -121,12 +120,9 @@ public class UserController {
             @Parameter(description = "用户ID") @PathVariable Long userId,
             @Parameter(description = "用户状态(1:启用;0:禁用)") @RequestParam Integer status
     ) {
-        boolean result = userService.update(new LambdaUpdateWrapper<User>()
-                .eq(User::getId, userId)
-                .set(User::getStatus, status)
-        );
+        boolean result = userService.updateUserStatus(userId, status);
         // 用户禁用时立即失效其会话
-        if (result && status == 0) {
+        if (result && StatusEnum.DISABLE.getValue().equals(status)) {
             tokenManager.invalidateUserSessions(userId);
         }
         return Result.judge(result);
@@ -174,9 +170,9 @@ public class UserController {
     @PreAuthorize("@ss.hasPerm('sys:user:import')")
     @Log(module = LogModuleEnum.USER, value = ActionTypeEnum.IMPORT)
     public Result<ExcelResult> importUsers(MultipartFile file) throws IOException {
-        UserImportListener listener = new UserImportListener();
-        ExcelUtils.importExcel(file.getInputStream(), UserImportForm.class, listener);
-        return Result.success(listener.getExcelResult());
+        UserImportReader reader = new UserImportReader();
+        ExcelUtils.importExcel(file.getInputStream(), UserImportForm.class, reader);
+        return Result.success(reader.getExcelResult());
     }
 
     @Operation(summary = "导出用户")
