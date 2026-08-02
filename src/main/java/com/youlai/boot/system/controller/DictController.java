@@ -17,6 +17,9 @@ import com.youlai.boot.system.model.form.DictForm;
 import com.youlai.boot.common.annotation.Log;
 import com.youlai.boot.system.service.DictItemService;
 import com.youlai.boot.system.service.DictService;
+import com.youlai.boot.support.sse.SseService;
+import com.youlai.boot.support.sse.constant.SseTopics;
+import com.youlai.boot.system.model.dto.DictChangeEvent;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
@@ -42,6 +45,16 @@ public class DictController {
 
     private final DictService dictService;
     private final DictItemService dictItemService;
+    private final SseService sseService;
+
+    /**
+     * 广播字典变更事件到所有 SSE 在线连接
+     *
+     * @param dictCode 字典编码
+     */
+    private void sendDictChange(String dictCode) {
+        sseService.broadcast(SseTopics.DICT, new DictChangeEvent(dictCode));
+    }
 
     //---------------------------------------------------
     // 字典相关接口
@@ -80,6 +93,9 @@ public class DictController {
     @Log(module = LogModuleEnum.DICT, value = ActionTypeEnum.INSERT)
     public Result<?> saveDict(@Valid @RequestBody DictForm formData) {
         boolean result = dictService.saveDict(formData);
+        if (result) {
+            sendDictChange(formData.getDictCode());
+        }
         return Result.judge(result);
     }
 
@@ -92,6 +108,9 @@ public class DictController {
             @RequestBody DictForm dictForm
     ) {
         boolean status = dictService.updateDict(id, dictForm);
+        if (status && dictForm.getDictCode() != null) {
+            sendDictChange(dictForm.getDictCode());
+        }
         return Result.judge(status);
     }
 
@@ -102,8 +121,11 @@ public class DictController {
     public Result<?> deleteDictionaries(
             @Parameter(description = "字典ID，多个以英文逗号(,)拼接") @PathVariable String ids
     ) {
+        List<String> dictCodes = dictService.getDictCodesByIds(Arrays.stream(ids.split(",")).toList());
         dictService.deleteDictByIds(Arrays.stream(ids.split(",")).toList());
-
+        for (String dictCode : dictCodes) {
+            sendDictChange(dictCode);
+        }
         return Result.success();
     }
 
@@ -142,7 +164,9 @@ public class DictController {
     ) {
         formData.setDictCode(dictCode);
         boolean result = dictItemService.saveDictItem(formData);
-
+        if (result) {
+            sendDictChange(dictCode);
+        }
         return Result.judge(result);
     }
 
@@ -169,7 +193,9 @@ public class DictController {
         formData.setId(itemId);
         formData.setDictCode(dictCode);
         boolean status = dictItemService.updateDictItem(formData);
-
+        if (status) {
+            sendDictChange(dictCode);
+        }
         return Result.judge(status);
     }
 
@@ -182,7 +208,7 @@ public class DictController {
             @Parameter(description = "字典ID，多个以英文逗号(,)拼接") @PathVariable String itemIds
     ) {
         dictItemService.deleteDictItemByIds(itemIds);
-
+        sendDictChange(dictCode);
         return Result.success();
     }
 

@@ -7,6 +7,7 @@ import com.youlai.boot.framework.security.model.AuthenticationToken;
 import com.youlai.boot.framework.security.token.TokenManager;
 import com.youlai.boot.auth.security.token.SmsAuthenticationToken;
 import com.youlai.boot.framework.security.util.SecurityUtils;
+import com.youlai.boot.framework.tenant.TenantContextHolder;
 import com.youlai.boot.support.sms.SmsTypeEnum;
 import com.youlai.boot.support.sms.SmsService;
 import lombok.RequiredArgsConstructor;
@@ -45,19 +46,20 @@ public class AuthService {
      *
      * @param username 用户名
      * @param password 密码
+     * @param tenantId 租户ID（可选，多租户模式下用于指定租户）
      * @return 访问令牌
      */
-    public AuthenticationToken login(String username, String password) {
+    public AuthenticationToken login(String username, String password, Long tenantId) {
+        // 指定租户ID时，先设置租户上下文，以便查询该租户下的用户
+        if (tenantId != null) {
+            TenantContextHolder.setTenantId(tenantId);
+        }
+
         // 1. 创建用于密码认证的令牌（未认证）
         UsernamePasswordAuthenticationToken authenticationToken =
                 new UsernamePasswordAuthenticationToken(username.trim(), password);
 
         // 2. 执行认证（认证中）
-        // 说明：这里的认证流程由 Spring Security 提供的 AuthenticationManager 执行。
-        // 默认情况下会委托给 DaoAuthenticationProvider：
-        // 1) retrieveUser(...)：内部通过 UserDetailsService.loadUserByUsername(...) 获取用户信息（本项目为 SecurityUserDetailsService 实现）
-        // 2) additionalAuthenticationChecks(...)：对比请求密码与用户存储密码（由 PasswordEncoder 完成匹配）
-        // 认证通过后返回已认证的 Authentication（principal 为 SecurityUserDetails，authorities 为角色/权限集合）。
         Authentication authentication = authenticationManager.authenticate(authenticationToken);
 
         // 3. 认证成功后生成 JWT 令牌，并存入 Security 上下文，供登录日志 AOP 使用（已认证）

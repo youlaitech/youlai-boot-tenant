@@ -24,4 +24,7 @@ public class LoginReq {
 
     @Schema(description = "验证码", example = "123456")
     private String captchaCode;
+
+    @Schema(description = "租户ID（可选，多租户模式下用于指定租户）", example = "1")
+    private Long tenantId;
 }

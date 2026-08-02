@@ -403,6 +403,11 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         // 用户权限集合
         if (CollectionUtil.isNotEmpty(roles)) {
             Set<String> perms = roleMenuService.getRolePermsByRoleCodes(roles);
+            // 缓存未命中时触发全量刷新（防止 DB 数据已更新但缓存未同步）
+            if (CollectionUtil.isEmpty(perms)) {
+                roleMenuService.refreshRolePermsCache();
+                perms = roleMenuService.getRolePermsByRoleCodes(roles);
+            }
             userInfoVo.setPerms(perms);
         }
         return userInfoVo;
