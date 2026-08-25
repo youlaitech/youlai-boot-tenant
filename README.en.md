@@ -196,7 +196,7 @@ Detailed guide: [Deployment Docs](https://www.youlai.tech/docs/server/spring-boo
 
 | MapStruct | 1.6.3 | Object mapping |
 
-| MinIO | 8.5.10 | Object storage |
+| AWS SDK S3 | 2.54.2 | Object storage (RustFS) |
 
 
 
@@ -222,7 +222,7 @@ youlai-boot-tenant/
 
 │   ├── common/                      # Common module (constants/enums/response)
 
-│   ├── file/                        # File service (MinIO/local/OSS)
+│   ├── file/                        # File service (RustFS/local/OSS)
 
 │   ├── framework/                   # Technical framework layer
 

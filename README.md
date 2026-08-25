@@ -117,7 +117,7 @@ youlai-boot-tenant/
 │   ├── auth/                        # 认证授权（登录/登出/令牌）
 │   ├── codegen/                     # 代码生成器
 │   ├── common/                      # 公共模块（常量/枚举/统一响应）
-│   ├── file/                        # 文件服务（MinIO/本地/OSS）
+│   ├── file/                        # 文件服务（RustFS/本地/OSS）
 │   ├── framework/                   # 技术框架层
 │   │   ├── apidoc/                  # OpenAPI / Knife4j
 │   │   ├── cache/                   # Redis / Caffeine 缓存

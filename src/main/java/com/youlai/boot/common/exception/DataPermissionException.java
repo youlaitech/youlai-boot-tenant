@@ -3,9 +3,10 @@ package com.youlai.boot.common.exception;
 import lombok.Getter;
 
 /**
- * 鏁版嵁鏉冮檺寮傚父
+ * 数据权限异常
  * <p>
- * 褰撴暟鎹潈闄愭嫤鎴櫒鎷兼帴SQL鏉′欢澶辫触鏃舵姏鍑猴紝灞炰簬绯荤粺绾у紓甯革紝闈炰笟鍔″紓甯搞€? *
+ * 当数据权限拦截器拼接SQL条件失败时抛出，属于系统级异常，非业务异常。
+ *
  * @author zc
  * @since 2.0.0
  */

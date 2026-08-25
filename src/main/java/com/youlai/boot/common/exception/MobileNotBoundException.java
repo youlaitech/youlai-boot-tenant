@@ -3,8 +3,10 @@ package com.youlai.boot.common.exception;
 import org.springframework.security.core.AuthenticationException;
 
 /**
- * 寰俊灏忕▼搴忕櫥褰曟椂鎵嬫満鍙锋湭缁戝畾寮傚父銆? * <p>
- * 鎼哄甫 openid 鍜?sessionKey 渚涘墠绔紩瀵肩敤鎴峰畬鎴愭墜鏈哄彿缁戝畾銆? *
+ * 微信小程序登录时手机号未绑定异常。
+ * <p>
+ * 携带 openid 和 sessionKey 供前端引导用户完成手机号绑定。
+ *
  * @author Ray.Hao
  * @since 3.1.0
  */
@@ -14,7 +16,7 @@ public class MobileNotBoundException extends AuthenticationException {
     private final String sessionKey;
 
     public MobileNotBoundException(String openid, String sessionKey) {
-        super("闇€瑕佺粦瀹氭墜鏈哄彿");
+        super("需要绑定手机号");
         this.openid = openid;
         this.sessionKey = sessionKey;
     }
