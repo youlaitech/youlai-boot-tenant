@@ -102,9 +102,9 @@ security:
     - /error
 
 # 文件存储
-file-storage:
-  # 存储类型：rustfs | aliyun | local
-  type: rustfs
+storage:
+  # 存储类型：s3 | aliyun | local
+  type: s3
   # 上传限制
   upload:
     # 单文件大小上限（同时作为 spring.servlet.multipart 的上限，单一来源）
@@ -115,8 +115,8 @@ file-storage:
       - jpeg
       - png
       - gif
-  # RustFS(S3) 对象存储
-  rustfs:
+  # S3 对象存储（S3 协议兼容服务，默认部署 RustFS）
+  s3:
     endpoint: http://111.229.83.153:9000
     access-key: bybaddp7zyARpgNbEGKf
     secret-key: p9rBdQZPBIJcMH23iyFkZkXmmawbmwPlk3JLlaaj
