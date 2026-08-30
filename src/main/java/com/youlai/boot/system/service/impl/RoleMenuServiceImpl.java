@@ -16,6 +16,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
+import java.time.Duration;
 import java.util.*;
 
 /**
@@ -31,6 +32,9 @@ public class RoleMenuServiceImpl extends ServiceImpl<RoleMenuMapper, RoleMenu> i
 
     private final RedisTemplate<String, Object> redisTemplate;
     private final TenantMapper tenantMapper;
+
+    /** 权限缓存TTL：10 分钟，过期后整 Key 消失触发回源重建，避免永久缓存陈旧 */
+    private static final Duration ROLE_PERMS_TTL = Duration.ofSeconds(600);
 
     /**
      * 构建租户权限缓存key
@@ -79,6 +83,7 @@ public class RoleMenuServiceImpl extends ServiceImpl<RoleMenuMapper, RoleMenu> i
                     redisTemplate.opsForHash().put(cacheKey, roleCode, perms);
                 }
             });
+            refreshCacheTtl(cacheKey);
             total += list.size();
         }
         TenantContextHolder.clear();
@@ -108,6 +113,7 @@ public class RoleMenuServiceImpl extends ServiceImpl<RoleMenuMapper, RoleMenu> i
                     redisTemplate.opsForHash().put(cacheKey, roleCode, perms);
                 }
             });
+            refreshCacheTtl(cacheKey);
         }
 
         log.info("租户[{}]权限缓存刷新完成", tenantId);
@@ -134,6 +140,7 @@ public class RoleMenuServiceImpl extends ServiceImpl<RoleMenuMapper, RoleMenu> i
                 Set<String> perms = rolePerms.getPerms();
                 if (CollectionUtil.isNotEmpty(perms)) {
                     redisTemplate.opsForHash().put(cacheKey, roleCode, perms);
+                    refreshCacheTtl(cacheKey);
                 }
             }
         }
@@ -165,6 +172,7 @@ public class RoleMenuServiceImpl extends ServiceImpl<RoleMenuMapper, RoleMenu> i
                 Set<String> perms = rolePerms.getPerms();
                 if (CollectionUtil.isNotEmpty(perms)) {
                     redisTemplate.opsForHash().put(cacheKey, newRoleCode, perms);
+                    refreshCacheTtl(cacheKey);
                 }
             }
         }
@@ -228,6 +236,7 @@ public class RoleMenuServiceImpl extends ServiceImpl<RoleMenuMapper, RoleMenu> i
                 redisTemplate.opsForHash().put(cacheKey, roleCode, dbPerms);
                 perms.addAll(dbPerms);
             }
+            refreshCacheTtl(cacheKey);
         }
 
         return perms;
@@ -242,6 +251,11 @@ public class RoleMenuServiceImpl extends ServiceImpl<RoleMenuMapper, RoleMenu> i
     @Override
     public List<Long> listMenuIdsByRoleId(Long roleId) {
         return this.baseMapper.listMenuIdsByRoleId(roleId);
+    }
+
+    /** 写入后刷新整 Key 的 TTL（滑动续期） */
+    private void refreshCacheTtl(String cacheKey) {
+        redisTemplate.expire(cacheKey, ROLE_PERMS_TTL);
     }
 
 }
