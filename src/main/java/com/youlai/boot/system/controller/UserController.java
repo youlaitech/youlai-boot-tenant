@@ -134,9 +134,9 @@ public class UserController {
     @Log(module = LogModuleEnum.USER, value = ActionTypeEnum.RESET_PASSWORD)
     public Result<?> resetUserPassword(
             @Parameter(description = "用户ID") @PathVariable Long userId,
-            @RequestParam String password
+            @Parameter(description = "重置密码表单") @RequestBody PasswordResetForm formData
     ) {
-        boolean result = userService.resetUserPassword(userId, password);
+        boolean result = userService.resetUserPassword(userId, formData.getPassword());
         return Result.judge(result);
     }
 
