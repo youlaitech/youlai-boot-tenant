@@ -3,7 +3,7 @@ package com.youlai.boot.system.controller;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.youlai.boot.common.enums.ActionTypeEnum;
 import com.youlai.boot.common.enums.LogModuleEnum;
-import com.youlai.boot.common.annotation.RepeatSubmit;
+import com.youlai.boot.framework.web.repeatsubmit.RepeatSubmit;
 import com.youlai.boot.common.model.Option;
 import com.youlai.boot.common.result.PageResult;
 import com.youlai.boot.common.result.Result;
@@ -52,6 +52,12 @@ public class RoleController {
     public Result<List<Option<Long>>> listRoleOptions() {
         List<Option<Long>> list = roleService.listRoleOptions();
         return Result.success(list);
+    }
+
+    @Operation(summary = "角色编码下拉列表")
+    @GetMapping("/code-options")
+    public Result<List<Option<String>>> listRoleCodeOptions() {
+        return Result.success(roleService.listRoleCodeOptions());
     }
 
     @Operation(summary = "新增角色")

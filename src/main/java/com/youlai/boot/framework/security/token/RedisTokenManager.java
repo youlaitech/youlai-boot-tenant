@@ -6,7 +6,7 @@ import cn.hutool.core.util.StrUtil;
 import com.youlai.boot.common.constant.RedisConstants;
 import com.youlai.boot.common.exception.BusinessException;
 import com.youlai.boot.common.result.ResultCode;
-import com.youlai.boot.config.property.SecurityProperties;
+import com.youlai.boot.framework.security.config.SecurityProperties;
 import com.youlai.boot.framework.security.model.AuthenticationToken;
 import com.youlai.boot.framework.security.model.OnlineUser;
 import com.youlai.boot.framework.security.model.SecurityUserDetails;
@@ -31,7 +31,7 @@ import java.util.stream.Collectors;
  * @author Ray.Hao
  * @since 2024/11/15
  */
-@ConditionalOnProperty(value = "security.session.type", havingValue = "redis-token")
+@ConditionalOnProperty(value = "security.token.type", havingValue = "redis-token")
 @Service
 public class RedisTokenManager implements TokenManager {
 
@@ -74,7 +74,7 @@ public class RedisTokenManager implements TokenManager {
         return AuthenticationToken.builder()
                 .accessToken(accessToken)
                 .refreshToken(refreshToken)
-                .expiresIn(securityProperties.getSession().getAccessTokenTimeToLive())
+                .expiresIn(securityProperties.getToken().getAccessTokenTimeToLive())
                 .build();
     }
 
@@ -134,7 +134,7 @@ public class RedisTokenManager implements TokenManager {
         String newAccessToken = IdUtil.fastSimpleUUID();
         storeAccessToken(newAccessToken, onlineUser);
 
-        int accessTtl = securityProperties.getSession().getAccessTokenTimeToLive();
+        int accessTtl = securityProperties.getToken().getAccessTokenTimeToLive();
         return AuthenticationToken.builder()
                 .accessToken(newAccessToken)
                 .refreshToken(refreshToken)
@@ -177,19 +177,19 @@ public class RedisTokenManager implements TokenManager {
      * 将 accessToken、refreshToken 存入 Redis
      */
     private void storeTokensInRedis(String accessToken, String refreshToken, OnlineUser onlineUser) {
-        setRedisValue(formatTokenKey(accessToken), onlineUser, securityProperties.getSession().getAccessTokenTimeToLive());
+        setRedisValue(formatTokenKey(accessToken), onlineUser, securityProperties.getToken().getAccessTokenTimeToLive());
         String refreshTokenKey = StrUtil.format(RedisConstants.Auth.REFRESH_TOKEN_USER, refreshToken);
-        setRedisValue(refreshTokenKey, onlineUser, securityProperties.getSession().getRefreshTokenTimeToLive());
+        setRedisValue(refreshTokenKey, onlineUser, securityProperties.getToken().getRefreshTokenTimeToLive());
         setRedisValue(StrUtil.format(RedisConstants.Auth.USER_REFRESH_TOKEN, onlineUser.getUserId()),
                 refreshToken,
-                securityProperties.getSession().getRefreshTokenTimeToLive());
+                securityProperties.getToken().getRefreshTokenTimeToLive());
     }
 
     /**
      * 单设备登录处理（不允许多设备时踢掉旧 token）
      */
     private void handleSingleDeviceLogin(Long userId, String accessToken) {
-        Boolean allowMultiLogin = securityProperties.getSession().getRedisToken().getAllowMultiLogin();
+        Boolean allowMultiLogin = securityProperties.getToken().getRedisToken().getAllowMultiLogin();
         String userAccessKey = StrUtil.format(RedisConstants.Auth.USER_ACCESS_TOKEN, userId);
         if (!allowMultiLogin) {
             Object oldAccessTokenValue = redisTemplate.opsForValue().get(userAccessKey);
@@ -197,16 +197,16 @@ public class RedisTokenManager implements TokenManager {
                 redisTemplate.delete(formatTokenKey(oldAccessToken));
             }
         }
-        setRedisValue(userAccessKey, accessToken, securityProperties.getSession().getAccessTokenTimeToLive());
+        setRedisValue(userAccessKey, accessToken, securityProperties.getToken().getAccessTokenTimeToLive());
     }
 
     /**
      * 刷新时更新 accessToken 的 Redis 映射
      */
     private void storeAccessToken(String newAccessToken, OnlineUser onlineUser) {
-        setRedisValue(StrUtil.format(RedisConstants.Auth.ACCESS_TOKEN_USER, newAccessToken), onlineUser, securityProperties.getSession().getAccessTokenTimeToLive());
+        setRedisValue(StrUtil.format(RedisConstants.Auth.ACCESS_TOKEN_USER, newAccessToken), onlineUser, securityProperties.getToken().getAccessTokenTimeToLive());
         String userAccessKey = StrUtil.format(RedisConstants.Auth.USER_ACCESS_TOKEN, onlineUser.getUserId());
-        setRedisValue(userAccessKey, newAccessToken, securityProperties.getSession().getAccessTokenTimeToLive());
+        setRedisValue(userAccessKey, newAccessToken, securityProperties.getToken().getAccessTokenTimeToLive());
     }
 
     /**

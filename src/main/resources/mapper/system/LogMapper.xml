@@ -29,6 +29,9 @@
         FROM
             sys_log t1
         <where>
+            <if test="tenantId != null">
+                AND t1.tenant_id = #{tenantId}
+            </if>
             <if test="queryParams.keywords != null and queryParams.keywords != ''">
                 AND (
                     t1.title LIKE concat('%',#{queryParams.keywords},'%')
@@ -64,6 +67,9 @@
             sys_log
         WHERE
             create_time BETWEEN #{startDate} AND #{endDate}
+            <if test="tenantId != null">
+                AND tenant_id = #{tenantId}
+            </if>
         GROUP BY
             DATE_FORMAT(create_time, '%Y-%m-%d')
     </select>
@@ -77,6 +83,9 @@
             sys_log
         WHERE
             create_time BETWEEN #{startDate} AND #{endDate}
+            <if test="tenantId != null">
+                AND tenant_id = #{tenantId}
+            </if>
         GROUP BY
             DATE_FORMAT(create_time, '%Y-%m-%d')
     </select>
@@ -97,6 +106,11 @@
                     2) AS pvGrowthRate
         FROM
             sys_log
+        <where>
+            <if test="tenantId != null">
+                tenant_id = #{tenantId}
+            </if>
+        </where>
     </select>
 
     <!-- 获取IP统计数据 -->
@@ -115,6 +129,11 @@
                 2) AS uvGrowthRate
             FROM
                 sys_log
+            <where>
+                <if test="tenantId != null">
+                    tenant_id = #{tenantId}
+                </if>
+            </where>
     </select>
 
 

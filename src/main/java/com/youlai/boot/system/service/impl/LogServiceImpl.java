@@ -2,6 +2,9 @@ package com.youlai.boot.system.service.impl;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.youlai.boot.common.constant.SystemConstants;
+import com.youlai.boot.framework.security.util.SecurityUtils;
+import com.youlai.boot.framework.tenant.TenantContextHolder;
 import com.youlai.boot.system.mapper.LogMapper;
 import com.youlai.boot.system.model.dto.VisitCountDTO;
 import com.youlai.boot.system.model.vo.VisitOverviewVO;
@@ -37,7 +40,7 @@ public class LogServiceImpl extends ServiceImpl<LogMapper, SysLog>
     @Override
     public Page<LogPageVO> getLogPage(LogQuery queryParams) {
         return this.baseMapper.getLogPage(new Page<>(queryParams.getPageNum(), queryParams.getPageSize()),
-                queryParams);
+                queryParams, resolveTenantFilter());
     }
 
     /**
@@ -60,8 +63,11 @@ public class LogServiceImpl extends ServiceImpl<LogMapper, SysLog>
         visitTrend.setDates(dates);
 
         // 获取访问量和访问 IP 数的统计数据
-        List<VisitCountDTO> pvCounts = this.baseMapper.getPvCounts(dates.get(0) + " 00:00:00", dates.get(dates.size() - 1) + " 23:59:59");
-        List<VisitCountDTO> ipCounts = this.baseMapper.getIpCounts(dates.get(0) + " 00:00:00", dates.get(dates.size() - 1) + " 23:59:59");
+        String startTime = dates.get(0) + " 00:00:00";
+        String endTime = dates.get(dates.size() - 1) + " 23:59:59";
+        Long tenantId = resolveTenantFilter();
+        List<VisitCountDTO> pvCounts = this.baseMapper.getPvCounts(startTime, endTime, tenantId);
+        List<VisitCountDTO> ipCounts = this.baseMapper.getIpCounts(startTime, endTime, tenantId);
 
         // 将统计数据转换为 Map
         Map<String, Integer> pvMap = pvCounts.stream().collect(Collectors.toMap(VisitCountDTO::getDate, VisitCountDTO::getCount));
@@ -88,9 +94,10 @@ public class LogServiceImpl extends ServiceImpl<LogMapper, SysLog>
     @Override
     public VisitOverviewVO getVisitStats() {
         VisitOverviewVO result = new VisitOverviewVO();
+        Long tenantId = resolveTenantFilter();
 
         // 访客数统计(UV)
-        VisitOverviewVO uvStats = this.baseMapper.getUvStats();
+        VisitOverviewVO uvStats = this.baseMapper.getUvStats(tenantId);
         if(uvStats!=null){
             result.setTodayUvCount(uvStats.getTodayUvCount());
             result.setTotalUvCount(uvStats.getTotalUvCount());
@@ -98,7 +105,7 @@ public class LogServiceImpl extends ServiceImpl<LogMapper, SysLog>
         }
 
         // 浏览量统计(PV)
-        VisitOverviewVO pvStats = this.baseMapper.getPvStats();
+        VisitOverviewVO pvStats = this.baseMapper.getPvStats(tenantId);
         if(pvStats!=null){
             result.setTodayPvCount(pvStats.getTodayPvCount());
             result.setTotalPvCount(pvStats.getTotalPvCount());
@@ -106,6 +113,19 @@ public class LogServiceImpl extends ServiceImpl<LogMapper, SysLog>
         }
 
         return result;
+    }
+
+    /**
+     * 日志查询的租户范围：平台租户与超级管理员看全部，其余只统计本租户
+     *
+     * @return 需要过滤的租户ID，null 表示不过滤
+     */
+    private Long resolveTenantFilter() {
+        Long tenantId = TenantContextHolder.getTenantId();
+        if (tenantId == null || SystemConstants.PLATFORM_TENANT_ID.equals(tenantId) || SecurityUtils.isRoot()) {
+            return null;
+        }
+        return tenantId;
     }
 
 }

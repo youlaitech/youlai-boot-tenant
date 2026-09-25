@@ -328,6 +328,9 @@ public class TenantServiceImpl extends ServiceImpl<TenantMapper, Tenant> impleme
             tenantMenuService.saveTenantMenus(newTenantId, menuIds);
             roleService.assignMenusToRole(role.getId(), menuIds);
 
+            // 5) 工作流演示角色（BPMN candidateGroups 按角色编码绑定审批人）
+            saveWorkflowDemoRoles();
+
             TenantCreateResultVO resultVo = new TenantCreateResultVO();
             resultVo.setTenantId(newTenantId);
             resultVo.setTenantCode(tenantCode);
@@ -342,6 +345,35 @@ public class TenantServiceImpl extends ServiceImpl<TenantMapper, Tenant> impleme
                 TenantContextHolder.setTenantId(oldTenantId);
             }
         }
+    }
+
+    /**
+     * 播种工作流演示角色（总经理 / 财务 / 行政）
+     *
+     * <p>演示流程的 BPMN 以角色编码作为 candidateGroups 绑定审批人，缺少这三个角色时
+     * 发起页解析不到审批人。（演示流程由 {@code WorkflowDemoInitializer} 在应用启动时部署，
+     * 运行期新建的租户要到下次重启才生效。）</p>
+     */
+    private void saveWorkflowDemoRoles() {
+        List<RoleForm> demoRoles = List.of(
+                buildDemoRole("GENERAL_MANAGER", "总经理", 8),
+                buildDemoRole("FINANCE", "财务", 9),
+                buildDemoRole("ADMINISTRATION", "行政", 10)
+        );
+        for (RoleForm roleForm : demoRoles) {
+            roleService.saveRole(roleForm);
+        }
+    }
+
+    private RoleForm buildDemoRole(String code, String name, int sort) {
+        RoleForm roleForm = new RoleForm();
+        roleForm.setCode(code);
+        roleForm.setName(name);
+        roleForm.setSort(sort);
+        roleForm.setStatus(1);
+        // 与 sql/extensions/workflow.sql 预置的演示角色一致：本人数据(4)
+        roleForm.setDataScope(4);
+        return roleForm;
     }
 
     /**

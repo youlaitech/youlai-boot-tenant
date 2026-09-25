@@ -73,7 +73,7 @@ public class GenTable implements Serializable {
     private String author;
 
     /**
-     * 页面类型 classic|curd
+     * 页面类型 classic|crud
      */
     private String pageType;
 

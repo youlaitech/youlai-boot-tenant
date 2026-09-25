@@ -1,7 +1,8 @@
 package com.youlai.boot.system.model.entity;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.youlai.boot.system.enums.SocialPlatformEnum;
+import com.youlai.boot.common.enums.SocialPlatformEnum;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -19,6 +20,12 @@ public class UserSocial {
      * 主键ID
      */
     private Long id;
+
+    /**
+     * 租户ID
+     */
+    @TableField("tenant_id")
+    private Long tenantId;
 
     /**
      * 用户ID

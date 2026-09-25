@@ -1,6 +1,6 @@
 package com.youlai.boot.framework.web.filter;
 
-import com.youlai.boot.common.util.IPUtils;
+import com.youlai.boot.framework.web.util.IPUtils;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Configuration;

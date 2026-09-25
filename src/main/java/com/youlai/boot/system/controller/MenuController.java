@@ -1,19 +1,22 @@
 package com.youlai.boot.system.controller;
 
 import com.youlai.boot.common.annotation.Log;
-import com.youlai.boot.common.annotation.RepeatSubmit;
+import com.youlai.boot.framework.web.repeatsubmit.RepeatSubmit;
 import com.youlai.boot.common.enums.ActionTypeEnum;
 import com.youlai.boot.common.enums.LogModuleEnum;
 import com.youlai.boot.common.model.Option;
 import com.youlai.boot.common.result.Result;
+import com.youlai.boot.system.model.form.MenuAiFillForm;
 import com.youlai.boot.system.model.form.MenuForm;
 import com.youlai.boot.system.model.query.MenuQuery;
+import com.youlai.boot.system.model.vo.MenuAiVO;
 import com.youlai.boot.system.model.vo.MenuVO;
 import com.youlai.boot.system.model.vo.RouteVO;
 import com.youlai.boot.system.service.MenuService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -39,7 +42,7 @@ public class MenuController {
     @Operation(summary = "菜单列表")
     @GetMapping
     @Log(module = LogModuleEnum.MENU, value = ActionTypeEnum.LIST)
-    public Result<List<MenuVO>> getMenus(MenuQuery queryParams) {
+    public Result<List<MenuVO>> getMenus(@Valid MenuQuery queryParams) {
         List<MenuVO> menuList = menuService.listMenus(queryParams);
         return Result.success(menuList);
     }
@@ -47,12 +50,12 @@ public class MenuController {
     @Operation(summary = "菜单下拉列表")
     @GetMapping("/options")
     public Result<List<Option<Long>>> getMenuOptions(
-            @Parameter(description = "是否只查询父级菜单")
-            @RequestParam(required = false, defaultValue = "false") boolean onlyParent,
+            @Parameter(description = "菜单类型，可传多个，为空查全部")
+            @RequestParam(required = false) List<String> types,
             @Parameter(description = "菜单范围(1=平台 2=租户)")
             @RequestParam(required = false) Integer scope
     ) {
-        List<Option<Long>> menus = menuService.listMenuOptions(onlyParent, scope);
+        List<Option<Long>> menus = menuService.listMenuOptions(types, scope);
         return Result.success(menus);
     }
 
@@ -64,13 +67,13 @@ public class MenuController {
     }
 
     @Operation(summary = "菜单表单数据")
-    @GetMapping("/{id}/form")
+    @GetMapping("/{menuId}/form")
     @PreAuthorize("@ss.hasPerm('sys:menu:update')")
     @Log(module = LogModuleEnum.MENU, value = ActionTypeEnum.OTHER)
     public Result<MenuForm> getMenuForm(
-            @Parameter(description = "菜单ID") @PathVariable Long id
+            @Parameter(description = "菜单ID") @PathVariable Long menuId
     ) {
-        MenuForm menu = menuService.getMenuForm(id);
+        MenuForm menu = menuService.getMenuForm(menuId);
         return Result.success(menu);
     }
 
@@ -79,30 +82,31 @@ public class MenuController {
     @PreAuthorize("@ss.hasPerm('sys:menu:create')")
     @RepeatSubmit
     @Log(module = LogModuleEnum.MENU, value = ActionTypeEnum.INSERT)
-    public Result<?> addMenu(@RequestBody MenuForm menuForm) {
+    public Result<Void> addMenu(@RequestBody @Valid MenuForm menuForm) {
         boolean result = menuService.saveMenu(menuForm);
         return Result.judge(result);
     }
 
     @Operation(summary = "修改菜单")
-    @PutMapping(value = "/{id}")
+    @PutMapping(value = "/{menuId}")
     @PreAuthorize("@ss.hasPerm('sys:menu:update')")
     @Log(module = LogModuleEnum.MENU, value = ActionTypeEnum.UPDATE)
-    public Result<?> updateMenu(
-            @RequestBody MenuForm menuForm
+    public Result<Void> updateMenu(
+            @Parameter(description = "菜单ID") @PathVariable Long menuId,
+            @RequestBody @Valid MenuForm menuForm
     ) {
         boolean result = menuService.saveMenu(menuForm);
         return Result.judge(result);
     }
 
     @Operation(summary = "删除菜单")
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/{menuId}")
     @PreAuthorize("@ss.hasPerm('sys:menu:delete')")
     @Log(module = LogModuleEnum.MENU, value = ActionTypeEnum.DELETE)
-    public Result<?> deleteMenu(
-            @Parameter(description = "菜单ID，多个以英文(,)分割") @PathVariable("id") Long id
+    public Result<Void> deleteMenu(
+            @Parameter(description = "菜单ID，多个以英文(,)分割") @PathVariable Long menuId
     ) {
-        boolean result = menuService.deleteMenu(id);
+        boolean result = menuService.deleteMenu(menuId);
         return Result.judge(result);
     }
 
@@ -110,13 +114,21 @@ public class MenuController {
     @PatchMapping("/{menuId}")
     @PreAuthorize("@ss.hasPerm('sys:menu:update')")
     @Log(module = LogModuleEnum.MENU, value = ActionTypeEnum.UPDATE)
-    public Result<?> updateMenuVisible(
+    public Result<Void> updateMenuVisible(
             @Parameter(description = "菜单ID") @PathVariable Long menuId,
             @Parameter(description = "显示状态(1:显示;0:隐藏)") Integer visible
 
     ) {
         boolean result = menuService.updateMenuVisible(menuId, visible);
         return Result.judge(result);
+    }
+
+    // AI 辅助：未开启 AI 时调用返回业务异常
+
+    @Operation(summary = "AI 推断菜单的访问路径与权限标识")
+    @PostMapping("/ai-fill")
+    public Result<MenuAiVO> aiFillMenu(@RequestBody @Valid MenuAiFillForm form) {
+        return Result.success(menuService.aiFillMenu(form));
     }
 
 }

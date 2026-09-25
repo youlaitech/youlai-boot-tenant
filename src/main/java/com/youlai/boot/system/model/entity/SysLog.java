@@ -113,9 +113,6 @@ public class SysLog implements Serializable {
     private Integer executionTime;
 
     /**
-     * 操作时间
-     */
-    /**
      * 租户ID
      */
     private Long tenantId;

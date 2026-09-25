@@ -57,7 +57,7 @@ services:
       - 9001:9001
 
   xxl-job-admin:
-    image: xuxueli/xxl-job-admin:2.4.0
+    image: xuxueli/xxl-job-admin:3.4.2
     container_name: xxl-job-admin
     restart: unless-stopped
     environment:

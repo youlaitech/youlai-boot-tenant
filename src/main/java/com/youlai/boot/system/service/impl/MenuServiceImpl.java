@@ -7,17 +7,23 @@ import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.youlai.boot.codegen.model.entity.GenTable;
 import com.youlai.boot.framework.security.util.SecurityUtils;
 import com.youlai.boot.system.converter.MenuConverter;
 import com.youlai.boot.system.mapper.MenuMapper;
+import com.youlai.boot.support.ai.AiChatService;
+import com.youlai.boot.support.ai.PromptLoader;
+import com.youlai.boot.system.model.dto.MenuCreateDTO;
 import com.youlai.boot.system.model.entity.Menu;
 import com.youlai.boot.system.model.entity.Tenant;
+import com.youlai.boot.system.model.form.MenuAiFillForm;
 import com.youlai.boot.system.model.form.MenuForm;
 import com.youlai.boot.system.model.query.MenuQuery;
+import com.youlai.boot.system.model.vo.MenuAiVO;
 import com.youlai.boot.system.model.vo.MenuVO;
 import com.youlai.boot.system.model.vo.RouteVO;
+import com.youlai.boot.common.base.IBaseEnum;
 import com.youlai.boot.common.constant.SystemConstants;
+import com.youlai.boot.common.exception.BusinessException;
 import com.youlai.boot.framework.tenant.TenantContextHolder;
 import com.youlai.boot.system.enums.MenuTypeEnum;
 import com.youlai.boot.common.enums.StatusEnum;
@@ -47,6 +53,11 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements MenuService {
 
+    /** 系统提示词名称，对应 resources/prompts 下的相对路径 */
+    private static final String SYSTEM_PROMPT_PATH = "menu/system.md";
+
+    private final AiChatService aiChatService;
+    private final PromptLoader promptLoader;
     private final MenuConverter menuConverter;
 
     private final RoleMenuService roleMenuService;
@@ -112,11 +123,11 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements Me
     /**
      * 菜单下拉数据
      *
-     * @param onlyParent 是否只查询父级菜单 如果为true，排除按钮
+     * @param types 菜单类型，为空查全部
      * @param scope 菜单范围(1=平台 2=租户)
      */
     @Override
-    public List<Option<Long>> listMenuOptions(boolean onlyParent, Integer scope) {
+    public List<Option<Long>> listMenuOptions(List<String> types, Integer scope) {
         Long tenantId = TenantContextHolder.getTenantId();
         List<Long> tenantMenuIds = Collections.emptyList();
         if (tenantId != null && !SystemConstants.PLATFORM_TENANT_ID.equals(tenantId)) {
@@ -129,7 +140,7 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements Me
         List<Menu> menuList = this.list(new LambdaQueryWrapper<Menu>()
                 .in(CollectionUtil.isNotEmpty(tenantMenuIds), Menu::getId, tenantMenuIds)
                 .eq(scope != null, Menu::getScope, scope)
-                .in(onlyParent, Menu::getType, MenuTypeEnum.CATALOG.getValue(), MenuTypeEnum.MENU.getValue())
+                .in(CollectionUtil.isNotEmpty(types), Menu::getType, types)
                 .orderByAsc(Menu::getSort)
         );
         return buildMenuOptions(SystemConstants.ROOT_NODE_ID, menuList);
@@ -338,7 +349,6 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements Me
                 && ObjectUtil.equals(menu.getKeepAlive(), 1)) {
             meta.setKeepAlive(true);
         }
-        meta.setAlwaysShow(ObjectUtil.equals(menu.getAlwaysShow(), 1));
 
         if (isEmbedded && StrUtil.isNotBlank(externalUrl)) {
             meta.setExternalUrl(externalUrl);
@@ -376,8 +386,9 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements Me
             menuForm.setComponent(null);
         }
         if (Objects.equals(menuForm.getParentId(), menuForm.getId())) {
-            throw new RuntimeException("父级菜单不能为当前菜单");
+            throw new BusinessException("父级菜单不能为当前菜单");
         }
+        validateMenuParent(menuForm);
         if (MenuTypeEnum.BUTTON.getValue().equals(menuType)) {
             // 按钮菜单继承父级范围，避免跨平台/业务菜单混用
             Long parentId = menuForm.getParentId();
@@ -395,6 +406,11 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements Me
         Menu entity = menuConverter.toEntity(menuForm);
         String treePath = generateMenuTreePath(menuForm.getParentId());
         entity.setTreePath(treePath);
+
+        // 新增菜单未指定排序时排到同级末尾
+        if (menuForm.getId() == null && entity.getSort() == null) {
+            entity.setSort(resolveNextSort(menuForm.getParentId()));
+        }
 
         List<KeyValue> params = menuForm.getParams();
         if (CollectionUtil.isNotEmpty(params)) {
@@ -421,7 +437,12 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements Me
             if (menuForm.getId() != null && MenuTypeEnum.BUTTON.getValue().equals(menuForm.getType())) {
                 roleMenuService.refreshRolePermsCache();
             } else if (menuForm.getId() == null) {
-                // 新增租户菜单时，自动关联到所有租户
+                // 新增页面菜单时按需生成增删改查按钮
+                if (Boolean.TRUE.equals(menuForm.getGenerateCrudButtons())
+                        && StrUtil.isNotBlank(menuForm.getButtonPermPrefix())) {
+                    saveCrudButtons(entity.getId(), menuForm.getButtonPermPrefix().trim(), treePath, entity.getScope());
+                }
+                // 新增业务菜单时，自动关联到所有租户
                 if (MenuScopeEnum.TENANT.getValue().equals(entity.getScope())) {
                     tenantMenuService.addMenuToAllTenants(entity.getId());
                 }
@@ -466,6 +487,83 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements Me
         } else {
             Menu parent = this.getById(parentId);
             return parent != null ? parent.getTreePath() + "," + parent.getId() : null;
+        }
+    }
+
+    /**
+     * 同级菜单的最大排序 + 1
+     *
+     * @param parentId 父菜单ID
+     * @return 下一个排序值
+     */
+    private int resolveNextSort(Long parentId) {
+        Menu maxSortMenu = this.getOne(new LambdaQueryWrapper<Menu>()
+                .eq(Menu::getParentId, parentId)
+                .orderByDesc(Menu::getSort)
+                .last("LIMIT 1")
+        );
+        return maxSortMenu == null || maxSortMenu.getSort() == null ? 1 : maxSortMenu.getSort() + 1;
+    }
+
+    /**
+     * 校验上级菜单层级：按钮只能挂在菜单下，其他类型只能挂在顶级或目录下
+     *
+     * @param menuForm 菜单表单
+     */
+    private void validateMenuParent(MenuForm menuForm) {
+        // 父级没变时跳过校验，让历史遗留的非法层级仍可编辑其他字段
+        if (menuForm.getId() != null) {
+            Menu current = this.getById(menuForm.getId());
+            if (current != null && Objects.equals(current.getParentId(), menuForm.getParentId())) {
+                return;
+            }
+        }
+
+        boolean isButton = MenuTypeEnum.BUTTON.getValue().equals(menuForm.getType());
+        Long parentId = menuForm.getParentId();
+        if (parentId == null || SystemConstants.ROOT_NODE_ID.equals(parentId)) {
+            Assert.isFalse(isButton, "按钮权限只能挂在菜单下");
+            return;
+        }
+
+        Menu parent = this.getById(parentId);
+        Assert.notNull(parent, "上级菜单不存在");
+        if (isButton) {
+            Assert.isTrue(MenuTypeEnum.MENU.getValue().equals(parent.getType()), "按钮权限只能挂在菜单下");
+        } else {
+            Assert.isFalse(MenuTypeEnum.MENU.getValue().equals(parent.getType()), "菜单下只能挂按钮权限");
+        }
+    }
+
+    /**
+     * 生成增删改查按钮权限
+     *
+     * @param menuId       所属菜单ID
+     * @param permPrefix   权限标识前缀，不含末尾冒号，如 sys:user
+     * @param menuTreePath 所属菜单的树路径
+     * @param scope        所属菜单的范围，按钮沿用该范围
+     */
+    private void saveCrudButtons(Long menuId, String permPrefix, String menuTreePath, Integer scope) {
+        String[] names = {"查询", "新增", "修改", "删除"};
+        String[] actions = {"list", "create", "update", "delete"};
+        // 树路径记录祖先链，删除菜单时据此级联
+        String buttonTreePath = menuTreePath + "," + menuId;
+
+        for (int i = 0; i < names.length; i++) {
+            Menu button = new Menu();
+            button.setParentId(menuId);
+            button.setType(MenuTypeEnum.BUTTON.getValue());
+            button.setName(names[i]);
+            button.setPerm(permPrefix + ":" + actions[i]);
+            button.setSort(i + 1);
+            button.setVisible(1);
+            button.setScope(scope);
+            button.setTreePath(buttonTreePath);
+            this.save(button);
+            // 业务菜单的按钮同步开放给所有租户
+            if (MenuScopeEnum.TENANT.getValue().equals(scope)) {
+                tenantMenuService.addMenuToAllTenants(button.getId());
+            }
         }
     }
 
@@ -522,14 +620,24 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements Me
         if (menu == null) return false;
         boolean isButton = MenuTypeEnum.BUTTON.getValue().equals(menu.getType());
 
+        // 先取出菜单及子菜单ID，删除后按这批ID清理租户关联
+        List<Long> removedMenuIds = this.list(new LambdaQueryWrapper<Menu>()
+                        .select(Menu::getId)
+                        .eq(Menu::getId, id)
+                        .or()
+                        .apply("CONCAT(',',tree_path,',') LIKE CONCAT('%,',{0},',%')", id))
+                .stream()
+                .map(Menu::getId)
+                .toList();
+
         boolean result = this.remove(new LambdaQueryWrapper<Menu>()
                 .eq(Menu::getId, id)
                 .or()
                 .apply("CONCAT (',',tree_path,',') LIKE CONCAT('%,',{0},',%')", id));
 
         if (result) {
-            // 清理租户菜单关联
-            tenantMenuService.removeByMenuId(id);
+            // 清理租户菜单关联（含级联删除的按钮）
+            tenantMenuService.removeByMenuIds(removedMenuIds);
             // 仅按钮菜单删除后刷新权限缓存
             if (isButton) {
                 roleMenuService.refreshRolePermsCache();
@@ -543,40 +651,29 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements Me
      * 代码生成时添加菜单
      *
      * @param parentMenuId 父菜单ID
-     * @param genTable    实体名称
+     * @param dto          创建菜单数据载体
      */
     @Override
-    public void addMenuForCodegen(Long parentMenuId, GenTable genTable) {
+    public void addMenuForCodegen(Long parentMenuId, MenuCreateDTO dto) {
         Menu parentMenu = this.getById(parentMenuId);
         Assert.notNull(parentMenu, "上级菜单不存在");
 
-        String entityName = genTable.getEntityName();
-
-        long count = this.count(new LambdaQueryWrapper<Menu>().eq(Menu::getRouteName, entityName));
+        long count = this.count(new LambdaQueryWrapper<Menu>().eq(Menu::getRouteName, dto.routeName()));
         if (count > 0) {
             return;
         }
 
-        // 获取父级菜单子菜单最带的排序
-        Menu maxSortMenu = this.getOne(new LambdaQueryWrapper<Menu>().eq(Menu::getParentId, parentMenuId)
-                .orderByDesc(Menu::getSort)
-                .last("limit 1")
-        );
-        int sort = 1;
-        if (maxSortMenu != null) {
-            sort = maxSortMenu.getSort() + 1;
-        }
-
         Menu menu = new Menu();
         menu.setParentId(parentMenuId);
-        menu.setName(genTable.getBusinessName());
-
-        menu.setRouteName(entityName);
-        menu.setRoutePath(StrUtil.toSymbolCase(entityName, '-'));
-        menu.setComponent(genTable.getModuleName() + "/" + StrUtil.toSymbolCase(entityName, '-') + "/index");
+        menu.setName(dto.name());
+        menu.setRouteName(dto.routeName());
+        menu.setRoutePath(StrUtil.toSymbolCase(dto.routeName(), '-'));
+        menu.setComponent(dto.moduleName() + "/" + StrUtil.toSymbolCase(dto.routeName(), '-') + "/index");
         menu.setType(MenuTypeEnum.MENU.getValue());
-        menu.setSort(sort);
+        menu.setSort(resolveNextSort(parentMenuId));
         menu.setVisible(1);
+        // 与上级菜单同范围
+        menu.setScope(parentMenu.getScope());
         boolean result = this.save(menu);
 
         if (result) {
@@ -585,25 +682,79 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements Me
             menu.setTreePath(treePath);
             this.updateById(menu);
 
-            // 生成CURD按钮权限
-            String permPrefix = genTable.getModuleName() + ":" + genTable.getTableName().replace("_", "-") + ":";
-            String[] actions = {"查询", "新增", "修改", "删除"};
-            String[] perms = {"list", "create", "update", "delete"};
-
-            for (int i = 0; i < actions.length; i++) {
-                Menu button = new Menu();
-                button.setParentId(menu.getId());
-                button.setType(MenuTypeEnum.BUTTON.getValue());
-                button.setName(actions[i]);
-                button.setPerm(permPrefix + perms[i]);
-                button.setSort(i + 1);
-                this.save(button);
-
-                // 生成treePath
-                button.setTreePath(treePath + "," + button.getId());
-                this.updateById(button);
+            // 业务菜单同步开放给所有租户
+            if (MenuScopeEnum.TENANT.getValue().equals(menu.getScope())) {
+                tenantMenuService.addMenuToAllTenants(menu.getId());
             }
+
+            // 生成 CRUD 按钮权限
+            saveCrudButtons(menu.getId(), dto.moduleName() + ":" + dto.tableName().replace("_", "-"),
+                    treePath, menu.getScope());
         }
+    }
+
+    //---------------------------------------------------
+    // AI 辅助：未开启 AI 时调用返回业务异常
+    //---------------------------------------------------
+
+    /**
+     * 用 AI 推断菜单的访问路径、权限标识与配套按钮
+     *
+     * @param form 菜单信息
+     * @return 推断结果
+     */
+    @Override
+    public MenuAiVO aiFillMenu(MenuAiFillForm form) {
+        return aiChatService.chatEntity(
+                promptLoader.get(SYSTEM_PROMPT_PATH), buildAiUserPrompt(form), MenuAiVO.class);
+    }
+
+    /**
+     * 构造用户提示词，附带同级菜单样本供模型沿用既有命名风格
+     *
+     * @param form 菜单信息
+     * @return 用户提示词
+     */
+    private String buildAiUserPrompt(MenuAiFillForm form) {
+        StringBuilder text = new StringBuilder();
+        text.append("菜单名称：").append(form.getName()).append("\n");
+        text.append("菜单类型：").append(menuTypeLabel(form.getType())).append("\n");
+
+        Long parentId = form.getParentId() == null ? SystemConstants.ROOT_NODE_ID : form.getParentId();
+        Menu parent = this.getById(parentId);
+        text.append("上级菜单：").append(parent == null ? "顶级" : parent.getName()).append("\n");
+
+        List<Menu> siblings = this.list(new LambdaQueryWrapper<Menu>()
+                .eq(Menu::getParentId, parentId)
+                .orderByAsc(Menu::getSort)
+                .last("LIMIT 10")
+        );
+        text.append("同级菜单示例：\n");
+        if (CollectionUtil.isEmpty(siblings)) {
+            text.append("（无）\n");
+        } else {
+            siblings.forEach(menu -> text.append("- ")
+                    .append(menu.getName())
+                    .append("（类型 ").append(menuTypeLabel(menu.getType()))
+                    .append("，路径片段 ").append(StrUtil.blankToDefault(menu.getRoutePath(), "无"))
+                    .append("，权限 ").append(StrUtil.blankToDefault(menu.getPerm(), "无"))
+                    .append("）\n"));
+        }
+        return text.toString();
+    }
+
+    /**
+     * 菜单类型取中文名称，枚举无匹配时沿用原值
+     *
+     * @param type 菜单类型
+     * @return 中文名称
+     */
+    private String menuTypeLabel(String type) {
+        if (StrUtil.isBlank(type)) {
+            return "未指定";
+        }
+        MenuTypeEnum menuType = IBaseEnum.getEnumByValue(type, MenuTypeEnum.class);
+        return menuType == null ? type : menuType.getLabel();
     }
 
 }

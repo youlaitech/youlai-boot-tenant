@@ -36,6 +36,15 @@ public interface RoleService extends IService<Role> {
     List<Option<Long>> listRoleOptions();
 
     /**
+     * 角色编码下拉列表
+     *
+     * <p>value 为角色编码（流程引擎候选组按编码匹配），与按 ID 取值的 {@link #listRoleOptions()} 区分</p>
+     *
+     * @return 角色编码下拉列表
+     */
+    List<Option<String>> listRoleCodeOptions();
+
+    /**
      *
      * @param roleForm
      * @return

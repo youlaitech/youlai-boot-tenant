@@ -1,12 +1,14 @@
 package com.youlai.boot.codegen.controller;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.youlai.boot.common.exception.BusinessException;
 import com.youlai.boot.common.annotation.Log;
 import com.youlai.boot.common.enums.ActionTypeEnum;
 import com.youlai.boot.common.enums.LogModuleEnum;
 import com.youlai.boot.common.result.PageResult;
 import com.youlai.boot.common.result.Result;
-import com.youlai.boot.codegen.config.CodegenProperties;
+import com.youlai.boot.codegen.property.CodegenProperties;
+import com.youlai.boot.codegen.model.form.AiFillConfigForm;
 import com.youlai.boot.codegen.model.form.GenConfigForm;
 import com.youlai.boot.codegen.model.query.TableQuery;
 import com.youlai.boot.codegen.model.vo.CodegenPreviewVO;
@@ -18,6 +20,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.ServletOutputStream;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
@@ -48,7 +51,7 @@ public class CodegenController {
     @GetMapping("/table")
     @Log(module = LogModuleEnum.CODEGEN, value = ActionTypeEnum.LIST)
     public PageResult<TablePageVO> getTablePage(
-            TableQuery queryParams
+            @Valid TableQuery queryParams
     ) {
         Page<TablePageVO> result = codegenService.getTablePage(queryParams);
         return PageResult.success(result);
@@ -66,8 +69,8 @@ public class CodegenController {
 
     @Operation(summary = "保存代码生成配置")
     @PostMapping("/{tableName}/config")
-    @Log(module = LogModuleEnum.CODEGEN, value = ActionTypeEnum.OTHER)
-    public Result<?> saveGenConfig(@RequestBody GenConfigForm formData) {
+    @Log(module = LogModuleEnum.CODEGEN, value = ActionTypeEnum.UPDATE)
+    public Result<Void> saveGenConfig(@RequestBody @Valid GenConfigForm formData) {
         genTableService.saveGenConfig(formData);
         return Result.success();
     }
@@ -75,7 +78,7 @@ public class CodegenController {
     @Operation(summary = "删除代码生成配置")
     @DeleteMapping("/{tableName}/config")
     @Log(module = LogModuleEnum.CODEGEN, value = ActionTypeEnum.DELETE)
-    public Result<?> deleteGenConfig(
+    public Result<Void> deleteGenConfig(
             @Parameter(description = "表名", example = "sys_user") @PathVariable String tableName
     ) {
         genTableService.deleteGenConfig(tableName);
@@ -94,7 +97,7 @@ public class CodegenController {
 
     @Operation(summary = "下载代码")
     @GetMapping("/{tableName}/download")
-    @Log(module = LogModuleEnum.CODEGEN, value = ActionTypeEnum.OTHER)
+    @Log(module = LogModuleEnum.CODEGEN, value = ActionTypeEnum.DOWNLOAD)
     public void downloadZip(HttpServletResponse response, @PathVariable String tableName,
                             @RequestParam(value = "pageType", required = false, defaultValue = "classic") String pageType,
                             @RequestParam(value = "type", required = false, defaultValue = "ts") String type) {
@@ -110,7 +113,19 @@ public class CodegenController {
             outputStream.flush();
         } catch (IOException e) {
             log.error("Error while writing the zip file to response", e);
-            throw new RuntimeException("Failed to write the zip file to response", e);
+            throw new BusinessException("代码生成压缩包响应写入失败", e);
         }
+    }
+
+    // AI 辅助：未开启 AI 时调用返回业务异常
+
+    @Operation(summary = "AI 填充代码生成配置")
+    @PostMapping("/{tableName}/ai-config")
+    public Result<GenConfigForm> fillConfig(
+            @Parameter(description = "表名", example = "sys_user") @PathVariable String tableName,
+            @RequestBody(required = false) @Valid AiFillConfigForm form
+    ) {
+        String requirement = form == null ? null : form.getRequirement();
+        return Result.success(genTableService.aiFillConfig(tableName, requirement));
     }
 }

@@ -37,9 +37,9 @@ public interface TenantMenuService extends IService<TenantMenu> {
     void addMenuToAllTenants(Long menuId);
 
     /**
-     * 删除菜单时，清理所有租户与该菜单的关联
+     * 删除菜单时，清理所有租户与这些菜单的关联
      *
-     * @param menuId 菜单ID
+     * @param menuIds 菜单ID集合（含被级联删除的子菜单）
      */
-    void removeByMenuId(Long menuId);
+    void removeByMenuIds(List<Long> menuIds);
 }

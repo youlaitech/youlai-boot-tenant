@@ -74,7 +74,7 @@ public class ConfigController {
     @PutMapping(value = "/{id}")
     @PreAuthorize("@ss.hasPerm('sys:config:update')")
     @Log(module = LogModuleEnum.CONFIG, value = ActionTypeEnum.UPDATE)
-    public Result<?> update(@Valid @PathVariable Long id, @RequestBody ConfigForm configForm) {
+    public Result<?> update(@PathVariable Long id, @RequestBody @Valid ConfigForm configForm) {
         return Result.judge(configService.edit(id, configForm));
     }
 

@@ -3,6 +3,7 @@ package com.youlai.boot.system.service.impl;
 import cn.hutool.core.collection.CollectionUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.youlai.boot.framework.tenant.TenantContextHolder;
 import com.youlai.boot.system.mapper.TenantMenuMapper;
 import com.youlai.boot.system.mapper.TenantMapper;
 import com.youlai.boot.system.model.entity.TenantMenu;
@@ -104,16 +105,23 @@ public class TenantMenuServiceImpl extends ServiceImpl<TenantMenuMapper, TenantM
     }
 
     /**
-     * 删除菜单时，清理所有租户与该菜单的关联
+     * 删除菜单时，清理所有租户与这些菜单的关联
      *
-     * @param menuId 菜单ID
+     * @param menuIds 菜单ID集合（含被级联删除的子菜单）
      */
     @Override
-    public void removeByMenuId(Long menuId) {
-        if (menuId == null) {
+    public void removeByMenuIds(List<Long> menuIds) {
+        if (CollectionUtil.isEmpty(menuIds)) {
             return;
         }
-        this.remove(new LambdaQueryWrapper<TenantMenu>()
-                .eq(TenantMenu::getMenuId, menuId));
+        // 关联表按租户隔离，维护动作需要跨租户清理
+        boolean ignoreTenantBefore = TenantContextHolder.isIgnoreTenant();
+        try {
+            TenantContextHolder.setIgnoreTenant(true);
+            this.remove(new LambdaQueryWrapper<TenantMenu>()
+                    .in(TenantMenu::getMenuId, menuIds));
+        } finally {
+            TenantContextHolder.setIgnoreTenant(ignoreTenantBefore);
+        }
     }
 }

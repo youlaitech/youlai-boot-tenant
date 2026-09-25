@@ -1,6 +1,6 @@
 package com.youlai.boot.framework.security.port;
 
-import com.youlai.boot.system.enums.SocialPlatformEnum;
+import com.youlai.boot.common.enums.SocialPlatformEnum;
 import com.youlai.boot.framework.security.model.SecurityUser;
 
 /**
@@ -9,7 +9,7 @@ import com.youlai.boot.framework.security.model.SecurityUser;
  * 由 system 模块提供适配器实现，framework 层通过此接口获取认证数据，
  * 不直接依赖 system 模块的 {@code UserService} / {@code UserSocialService}。
  *
- * @see com.youlai.boot.system.security.adapter.UserAuthenticationAdapter
+ * @see com.youlai.boot.system.adapter.security.UserAuthenticationAdapter
  */
 public interface UserAuthenticationPort {
 

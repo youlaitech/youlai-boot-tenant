@@ -45,13 +45,14 @@ public class DictItem {
     private Integer sort;
 
     /**
-     * 状态（1-正常，0-禁用）
+     * 状态（1-启用，0-停用）
      */
     private Integer status;
 
     /**
      * 备注
      */
+    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private String remark;
 
     /**
@@ -63,10 +64,18 @@ public class DictItem {
     /**
      * 创建人 ID
      */
+    @TableField(fill = FieldFill.INSERT)
     private Long createBy;
 
     /**
      * 更新人 ID
      */
+    @TableField(fill = FieldFill.INSERT_UPDATE)
     private Long updateBy;
+
+    /**
+     * 逻辑删除(1-已删除 0-未删除)
+     */
+    private Integer isDeleted;
+
 }

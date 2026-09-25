@@ -2,9 +2,9 @@ package com.youlai.boot.framework.web.filter;
 
 import com.youlai.boot.common.constant.SecurityConstants;
 import com.youlai.boot.framework.tenant.TenantContextHolder;
+import com.youlai.boot.framework.tenant.TenantDomainResolver;
 import com.youlai.boot.framework.security.model.SecurityUserDetails;
 import com.youlai.boot.framework.security.token.TokenManager;
-import com.youlai.boot.system.service.TenantService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -34,7 +34,7 @@ import java.io.IOException;
 public class TenantContextFilter extends OncePerRequestFilter {
 
     private final TokenManager tokenManager;
-    private final TenantService tenantService;
+    private final TenantDomainResolver tenantDomainResolver;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
@@ -56,7 +56,7 @@ public class TenantContextFilter extends OncePerRequestFilter {
             if (tenantId == null) {
                 String domain = request != null ? request.getServerName() : null;
                 if (StringUtils.hasText(domain)) {
-                    tenantId = tenantService.getTenantIdByDomain(domain);
+                    tenantId = tenantDomainResolver.getTenantIdByDomain(domain);
                 }
             }
 

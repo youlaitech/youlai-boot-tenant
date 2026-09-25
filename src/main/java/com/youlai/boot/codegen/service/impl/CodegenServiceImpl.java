@@ -12,7 +12,7 @@ import cn.hutool.extra.template.TemplateUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.youlai.boot.common.exception.BusinessException;
-import com.youlai.boot.codegen.config.CodegenProperties;
+import com.youlai.boot.codegen.property.CodegenProperties;
 import com.youlai.boot.codegen.enums.JavaTypeEnum;
 import com.youlai.boot.codegen.mapper.DatabaseMapper;
 import com.youlai.boot.codegen.model.entity.GenTable;
@@ -81,7 +81,7 @@ public class CodegenServiceImpl implements CodegenService {
         Map<String, CodegenProperties.TemplateConfig> templateConfigs = codegenProperties.getTemplateConfigs();
         String frontendType = StrUtil.blankToDefault(type, "ts").toLowerCase();
         for (Map.Entry<String, CodegenProperties.TemplateConfig> templateConfigEntry : templateConfigs.entrySet()) {
-            CodegenPreviewVO previewVO = new CodegenPreviewVO();
+            CodegenPreviewVO previewVo = new CodegenPreviewVO();
 
             CodegenProperties.TemplateConfig templateConfig = templateConfigEntry.getValue();
             String templateName = templateConfigEntry.getKey();
@@ -94,21 +94,21 @@ public class CodegenServiceImpl implements CodegenService {
 
             String entityName = genTable.getEntityName();
             String fileName = getFileName(entityName, templateName, extension);
-            previewVO.setFileName(fileName);
-            previewVO.setScope(resolveScope(templateName));
-            previewVO.setLanguage(resolveLanguage(fileName));
+            previewVo.setFileName(fileName);
+            previewVo.setScope(resolveScope(templateName));
+            previewVo.setLanguage(resolveLanguage(fileName));
 
             String packageName = genTable.getPackageName();
             String moduleName = genTable.getModuleName();
             String subpackageName = templateConfig.getSubpackageName();
             String filePath = getFilePath(templateName, moduleName, packageName, subpackageName, entityName);
-            previewVO.setPath(filePath);
+            previewVo.setPath(filePath);
 
             String finalType = StrUtil.blankToDefault(genTable.getPageType(), pageType);
             String content = getCodeContent(effectiveTemplatePath, templateConfig.getSubpackageName(), genTable, fieldConfigs, finalType);
-            previewVO.setContent(content);
+            previewVo.setContent(content);
 
-            list.add(previewVO);
+            list.add(previewVo);
         }
         return list;
     }
@@ -120,10 +120,10 @@ public class CodegenServiceImpl implements CodegenService {
             return templateConfig.getTemplatePath();
         }
         if ("API".equals(templateName)) {
-            return "codegen/frontend/js/api.js.vm";
+            return "frontend/js/api.js.vm";
         }
         if ("VIEW".equals(templateName)) {
-            return "codegen/frontend/js/index.js.vue.vm";
+            return "frontend/js/index.js.vue.vm";
         }
         return templateConfig.getTemplatePath();
     }
@@ -259,13 +259,13 @@ public class CodegenServiceImpl implements CodegenService {
         bindMap.put("hasBigDecimal", hasBigDecimal);
         bindMap.put("hasRequiredField", hasRequiredField);
 
-        TemplateEngine templateEngine = TemplateUtil.createEngine(new TemplateConfig("templates", TemplateConfig.ResourceMode.CLASSPATH));
+        TemplateEngine templateEngine = TemplateUtil.createEngine(new TemplateConfig("codegen", TemplateConfig.ResourceMode.CLASSPATH));
         String path = templatePath;
-        if ("curd".equalsIgnoreCase(pageType)) {
+        if ("crud".equalsIgnoreCase(pageType)) {
             if (path.endsWith("index.js.vue.vm")) {
-                path = path.replace("index.js.vue.vm", "index.curd.js.vue.vm");
+                path = path.replace("index.js.vue.vm", "index.crud.js.vue.vm");
             } else if (path.endsWith("index.vue.vm")) {
-                path = path.replace("index.vue.vm", "index.curd.vue.vm");
+                path = path.replace("index.vue.vm", "index.crud.vue.vm");
             }
         }
         Template template = templateEngine.getTemplate(path);
@@ -286,7 +286,7 @@ public class CodegenServiceImpl implements CodegenService {
             return outputStream.toByteArray();
         } catch (IOException e) {
             log.error("Error while generating zip for code download", e);
-            throw new RuntimeException("Failed to generate code zip file", e);
+            throw new BusinessException("代码生成压缩包失败", e);
         }
     }
 
