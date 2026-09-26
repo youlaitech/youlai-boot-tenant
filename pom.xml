@@ -6,7 +6,7 @@
 
     <groupId>com.youlai</groupId>
     <artifactId>youlai-boot-tenant</artifactId>
-    <version>4.7.0</version>
+    <version>4.8.0</version>
     <description>基于 Java 17 + SpringBoot 4 + Spring Security 构建的多租户权限管理系统。</description>
 
     <parent>
@@ -24,7 +24,6 @@
 
         <mysql-connector-j.version>9.1.0</mysql-connector-j.version>
         <druid.version>1.2.24</druid.version>
-        <!-- Spring Boot 4.x 必须使用更新的版本 -->
         <mybatis-plus.version>3.5.15</mybatis-plus.version>
         <dynamic-datasource.version>4.3.1</dynamic-datasource.version>
 
@@ -45,7 +44,6 @@
         <aliyun-sdk-oss.version>3.16.3</aliyun-sdk-oss.version>
 
         <!-- redisson 分布式锁 -->
-        <!-- Spring Boot 4.x 必须使用更新的版本 -->
         <redisson.version>4.1.0</redisson.version>
 
         <!-- 自动代码生成 -->
@@ -66,10 +64,8 @@
         <!-- 阿里 TransmittableThreadLocal (支持异步场景的ThreadLocal传递) -->
         <transmittable-thread-local.version>2.14.5</transmittable-thread-local.version>
 
-        <!-- Flowable 8 基线即 Spring Boot 4，与项目 4.0.5 直接兼容 -->
         <flowable.version>8.0.0</flowable.version>
 
-        <!-- Spring AI（2.x 基线即 Spring Boot 4） -->
         <spring-ai.version>2.0.0</spring-ai.version>
 
         <!-- 架构约束测试 -->
@@ -173,7 +169,6 @@
             <version>${druid.version}</version>
         </dependency>
 
-        <!-- Spring Boot 4.x 必须使用boot4版本 -->
         <dependency>
             <groupId>com.baomidou</groupId>
             <artifactId>mybatis-plus-spring-boot4-starter</artifactId>

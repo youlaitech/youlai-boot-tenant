@@ -24,7 +24,7 @@ SET FOREIGN_KEY_CHECKS = 0;
 
 -- ----------------------------
 -- 菜单（顶级 ID=9，顺延动态表单 ID=8）
--- scope 走默认值 2（业务菜单）；always_show 已随主脚本同步移除
+-- scope 走默认值 2（业务菜单）；不写 always_show 列
 -- ----------------------------
 INSERT IGNORE INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (9, 0, '0', '工作流', 'C', '', '/workflow', 'Layout', NULL, NULL, 1, 9, 'el-icon-Connection', '/workflow/launch', now(), now(), '{"badge":"NEW"}');
 INSERT IGNORE INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (901, 9, '0,9', '流程设计', 'M', 'WorkflowModel', 'model', 'workflow/model', NULL, NULL, 1, 1, 'el-icon-Coin', NULL, now(), now(), NULL);
@@ -46,7 +46,7 @@ INSERT IGNORE INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `
 
 -- ----------------------------
 -- 菜单的租户 / 套餐登记（主脚本中这两张表是 INSERT...SELECT 派生的，
--- 执行时 ID=9 段尚不存在，故此处补登记，口径与 dynamic-form.sql 一致）
+-- 执行时 ID=9 段尚不存在，故此处补登记）
 -- ----------------------------
 INSERT IGNORE INTO `sys_tenant_menu` (tenant_id, menu_id)
 SELECT 0, id FROM `sys_menu` WHERE id = 9 OR tree_path LIKE '0,9%';

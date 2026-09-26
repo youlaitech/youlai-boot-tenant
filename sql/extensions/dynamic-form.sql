@@ -7,7 +7,7 @@
 --
 -- 与单租户版（youlai-boot/sql/extensions/dynamic-form.sql）的差异，仅三处：
 --   1. 三张业务表均带 tenant_id，由 MyBatis-Plus 租户拦截器自动隔离（不入 ignore-tables）
---   2. 菜单段不写 always_show（该列已随本次同步移除），scope 走默认值 2（业务菜单）
+--   2. 菜单段不写 always_show，scope 走默认值 2（业务菜单）
 --   3. 菜单需额外登记 sys_tenant_menu / sys_tenant_plan_menu，授权写 3 列（含 tenant_id）
 --
 -- 示例表单 ID 段：平台租户(0) = 1001-1003，演示租户(1) = 1011-1013。
