@@ -15,9 +15,6 @@ import org.springframework.stereotype.Component;
 /**
  * 演示流程启动初始化器
  *
- * <p>委托 {@link WorkflowDemoService} 幂等初始化，重置能力由管理端接口提供。
- * 由 workflow.demo.enabled 控制（默认关闭），置 true 后启动时初始化演示流程</p>
- *
  * @author Ray.Hao
  * @since 4.9.0
  */
@@ -33,13 +30,6 @@ public class WorkflowDemoInitializer implements ApplicationRunner {
 
     /**
      * 按租户逐个初始化演示流程
-     *
-     * <p>启动期没有请求上下文（{@code TenantContextFilter} 未参与），而 Flowable 的租户条件
-     * 在 tenantId 为 null 时会被整条跳过（见 {@code WorkflowTenantHelper} 类注释）。
-     * 若直接调用，部署出来的流程会挂在空租户下，业务租户既看不到也用不了 ——
-     * 故此处显式遍历租户，逐个设置上下文后部署。</p>
-     *
-     * <p>单个租户失败只记日志，不阻断其余租户与应用启动。</p>
      */
     @Override
     public void run(ApplicationArguments args) {

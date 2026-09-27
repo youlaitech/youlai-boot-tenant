@@ -22,7 +22,7 @@ SET SESSION sql_mode='NO_AUTO_VALUE_ON_ZERO';
 SET FOREIGN_KEY_CHECKS = 0; # 关闭外键检查，加快导入速度
 
 -- ----------------------------
--- Table structure for sys_dept
+-- 表结构：sys_dept
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_dept`;
 CREATE TABLE `sys_dept`  (
@@ -45,7 +45,7 @@ CREATE TABLE `sys_dept`  (
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COMMENT = '部门管理表';
 
 -- ----------------------------
--- Records of sys_dept
+-- 表数据：sys_dept
 -- ----------------------------
 -- 默认租户（tenant_id=0）的部门
 INSERT INTO `sys_dept` VALUES (1, 0, '有来技术', 'YOULAI', 0, '0', 1, 1, 1, NULL, 1, now(), 0);
@@ -58,7 +58,7 @@ INSERT INTO `sys_dept` VALUES (5, 1, '演示技术部', 'DEMO_TECH', 4, '0,4', 1
 INSERT INTO `sys_dept` VALUES (6, 1, '演示运营部', 'DEMO_OPER', 4, '0,4', 1, 1, 4, NULL, 6, now(), 0);
 
 -- ----------------------------
--- Table structure for sys_dict
+-- 表结构：sys_dict
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_dict`;
 CREATE TABLE `sys_dict` (
@@ -76,7 +76,7 @@ CREATE TABLE `sys_dict` (
                             KEY `idx_dict_code` (`dict_code`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='数据字典类型表';
 -- ----------------------------
--- Records of sys_dict
+-- 表数据：sys_dict
 -- ----------------------------
 INSERT INTO `sys_dict` VALUES (1, 'gender', '性别', 1, NULL, now() , 1,now(), 1,0);
 INSERT INTO `sys_dict` VALUES (2, 'notice_type', '通知类型', 1, NULL, now(), 1,now(), 1,0);
@@ -84,7 +84,7 @@ INSERT INTO `sys_dict` VALUES (3, 'notice_level', '通知级别', 1, NULL, now()
 
 
 -- ----------------------------
--- Table structure for sys_dict_item
+-- 表结构：sys_dict_item
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_dict_item`;
 CREATE TABLE `sys_dict_item` (
@@ -106,7 +106,7 @@ CREATE TABLE `sys_dict_item` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='数据字典项表';
 
 -- ----------------------------
--- Records of sys_dict_item
+-- 表数据：sys_dict_item
 -- ----------------------------
 INSERT INTO `sys_dict_item` VALUES (1, 'gender', '1', '男', 'primary', 1, 1, NULL, now(), 1,now(),1, 0);
 INSERT INTO `sys_dict_item` VALUES (2, 'gender', '2', '女', 'danger', 1, 2, NULL, now(), 1,now(),1, 0);
@@ -122,7 +122,7 @@ INSERT INTO `sys_dict_item` VALUES (11, 'notice_level', 'M', '中', 'warning', 1
 INSERT INTO `sys_dict_item` VALUES (12, 'notice_level', 'H', '高', 'danger', 1, 3, '', now(), 1,now(),1, 0);
 
 -- ----------------------------
--- Table structure for sys_menu
+-- 表结构：sys_menu
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_menu`;
 CREATE TABLE `sys_menu`  (
@@ -149,7 +149,7 @@ CREATE TABLE `sys_menu`  (
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COMMENT = '系统菜单表';
 
 -- ----------------------------
--- Records of sys_menu
+-- 表数据：sys_menu
 -- ----------------------------
 -- 顶级菜单（基础段 ID=sort 1-7）：平台管理(1)/系统管理(2)/代码生成(3)/通用组件(4)/多级菜单(5)/路由参数(6)/项目资源(7)
 -- ID 规则：子 ID = 父 ID × 100 + 两位序号（如 10101 即租户管理 101 的第 1 个按钮），tree_path 与 ID 同构可机器校验
@@ -269,14 +269,14 @@ INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_n
 INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `external_url`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (708, 7, '0,7', '移动端仓库', 'E', NULL, NULL, NULL, 'https://gitee.com/youlaiorg/vue-uniapp-template', NULL, NULL, 1, 8, 'gitee', '', now(), now(), NULL);
 
 -- ----------------------------
--- Menu scope init
+-- 菜单 scope 初始化
 -- ----------------------------
 UPDATE `sys_menu`
 SET `scope` = 1
 WHERE `id` = 1 OR `tree_path` LIKE '0,1%';
 
 -- ----------------------------
--- Table structure for sys_tenant_menu
+-- 表结构：sys_tenant_menu
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_tenant_menu`;
 CREATE TABLE `sys_tenant_menu`  (
@@ -287,7 +287,7 @@ CREATE TABLE `sys_tenant_menu`  (
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COMMENT = '租户菜单关联表';
 
 -- ----------------------------
--- Records of sys_tenant_menu
+-- 表数据：sys_tenant_menu
 -- ----------------------------
 -- 平台租户（tenant_id=0）可用菜单：全量菜单
 INSERT INTO `sys_tenant_menu` (tenant_id, menu_id)
@@ -299,7 +299,7 @@ SELECT 1, id FROM `sys_menu`
 WHERE scope = 2;
 
 -- ----------------------------
--- Table structure for sys_tenant_plan
+-- 表结构：sys_tenant_plan
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_tenant_plan`;
 CREATE TABLE `sys_tenant_plan`  (
@@ -316,7 +316,7 @@ CREATE TABLE `sys_tenant_plan`  (
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COMMENT = '租户套餐表';
 
 -- ----------------------------
--- Table structure for sys_tenant_plan_menu
+-- 表结构：sys_tenant_plan_menu
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_tenant_plan_menu`;
 CREATE TABLE `sys_tenant_plan_menu`  (
@@ -327,13 +327,13 @@ CREATE TABLE `sys_tenant_plan_menu`  (
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COMMENT = '租户套餐菜单关联表';
 
 -- ----------------------------
--- Records of sys_tenant_plan
+-- 表数据：sys_tenant_plan
 -- ----------------------------
 INSERT INTO `sys_tenant_plan` VALUES (1, '基础套餐', 'BASIC', 1, 1, '仅系统管理菜单', now(), now());
 INSERT INTO `sys_tenant_plan` VALUES (2, '高级套餐', 'PRO', 1, 2, '全部租户菜单', now(), now());
 
 -- ----------------------------
--- Records of sys_tenant_plan_menu
+-- 表数据：sys_tenant_plan_menu
 -- ----------------------------
 -- 基础套餐：系统管理菜单
 INSERT INTO `sys_tenant_plan_menu` (plan_id, menu_id)
@@ -346,7 +346,7 @@ SELECT 2, id FROM `sys_menu`
 WHERE scope = 2;
 
 -- ----------------------------
--- Table structure for sys_role
+-- 表结构：sys_role
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_role`;
 CREATE TABLE `sys_role`  (
@@ -369,7 +369,7 @@ CREATE TABLE `sys_role`  (
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COMMENT = '系统角色表';
 
 -- ----------------------------
--- Records of sys_role
+-- 表数据：sys_role
 -- ----------------------------
 -- 默认租户（tenant_id=0）的角色
 INSERT INTO `sys_role` VALUES (1, 0, '超级管理员', 'ROOT', 1, 1, 1, NULL, now(), NULL, now(), 0);
@@ -388,7 +388,7 @@ INSERT INTO `sys_role` VALUES (14, 1, '演示普通用户', 'DEMO_USER', 2, 1, 3
 INSERT INTO `sys_role` VALUES (15, 1, '演示租户系统管理员', 'ADMIN', 3, 1, 1, NULL, now(), NULL, now(), 0);
 
 -- ----------------------------
--- Table structure for sys_role_menu
+-- 表结构：sys_role_menu
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_role_menu`;
 CREATE TABLE `sys_role_menu`  (
@@ -401,7 +401,7 @@ CREATE TABLE `sys_role_menu`  (
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COMMENT = '角色菜单关联表';
 
 -- ----------------------------
--- Table structure for sys_role_dept
+-- 表结构：sys_role_dept
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_role_dept`;
 CREATE TABLE `sys_role_dept`  (
@@ -414,13 +414,13 @@ CREATE TABLE `sys_role_dept`  (
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COMMENT = '角色部门关联表(用于自定义数据权限)';
 
 -- ----------------------------
--- Records of sys_role_dept
+-- 表数据：sys_role_dept
 -- ----------------------------
 INSERT IGNORE INTO `sys_role_dept` VALUES (0, 7, 1);
 INSERT IGNORE INTO `sys_role_dept` VALUES (0, 7, 2);
 
 -- ----------------------------
--- Records of sys_role_menu
+-- 表数据：sys_role_menu
 -- ----------------------------
 -- ============================================
 -- ROOT 角色菜单权限（role_id=1）- 拥有所有权限
@@ -488,7 +488,6 @@ INSERT INTO `sys_role_menu` VALUES (2, 103, 0), (2, 10301, 0), (2, 10302, 0), (2
 
 -- ============================================
 -- 数据权限测试角色（tenant_id=0）- 最小可用菜单
--- 说明：仅授予系统管理相关的基础菜单权限，用于进入页面验证数据权限效果
 -- ============================================
 INSERT INTO `sys_role_menu` VALUES (4, 2, 0), (4, 201, 0), (4, 20101, 0), (4, 202, 0), (4, 20201, 0), (4, 204, 0), (4, 20401, 0), (4, 205, 0), (4, 20501, 0), (4, 207, 0), (4, 209, 0), (4, 20901, 0);
 INSERT INTO `sys_role_menu` VALUES (5, 2, 0), (5, 201, 0), (5, 20101, 0), (5, 202, 0), (5, 20201, 0), (5, 204, 0), (5, 20401, 0), (5, 205, 0), (5, 20501, 0), (5, 207, 0), (5, 209, 0), (5, 20901, 0);
@@ -531,7 +530,7 @@ INSERT INTO `sys_role_menu` VALUES (14, 2, 1), (14, 201, 1), (14, 20101, 1), (14
 INSERT INTO `sys_role_menu` VALUES (1, 20701, 0), (1, 401, 0), (1, 402, 0), (1, 403, 0), (1, 706, 0), (1, 707, 0), (1, 708, 0);
 INSERT INTO `sys_role_menu` VALUES (2, 20701, 0), (2, 401, 0), (2, 402, 0), (2, 403, 0), (2, 706, 0), (2, 707, 0), (2, 708, 0);
 -- ----------------------------
--- Table structure for sys_user
+-- 表结构：sys_user
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_user`;
 CREATE TABLE `sys_user`  (
@@ -557,7 +556,7 @@ CREATE TABLE `sys_user`  (
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COMMENT = '系统用户表';
 
 -- ----------------------------
--- Records of sys_user
+-- 表数据：sys_user
 -- ----------------------------
 -- 默认租户（tenant_id=0）的用户
 INSERT INTO `sys_user` VALUES (1, 0, 'root', '平台租户超级管理员', 0, '$2a$10$xVWsNOhHrCxh5UbpCE7/HuJ.PAOKcYAqRxD2CO2nVnJS.IAXkr5aq', NULL, 'https://foruda.gitee.com/images/1723603502796844527/03cdca2a_716974.gif', '18812345677', 1, 'youlaitech@163.com', now(), NULL, now(), NULL, 0);
@@ -573,7 +572,7 @@ INSERT INTO `sys_user` VALUES (4, 1, 'admin', '演示租户管理员', 1, '$2a$1
 INSERT INTO `sys_user` VALUES (5, 1, 'test', '演示测试人员', 1, '$2a$10$xVWsNOhHrCxh5UbpCE7/HuJ.PAOKcYAqRxD2CO2nVnJS.IAXkr5aq', 6, 'https://foruda.gitee.com/images/1723603502796844527/03cdca2a_716974.gif', '18812345681', 1, 'test@youlai.tech', now(), NULL, now(), NULL, 0);
 
 -- ----------------------------
--- Table structure for sys_user_role
+-- 表结构：sys_user_role
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_user_role`;
 CREATE TABLE `sys_user_role`  (
@@ -585,7 +584,7 @@ CREATE TABLE `sys_user_role`  (
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COMMENT = '用户角色关联表';
 
 -- ----------------------------
--- Records of sys_user_role
+-- 表数据：sys_user_role
 -- ----------------------------
 -- 默认租户（tenant_id=0）的用户角色关联
 INSERT INTO `sys_user_role` VALUES (1, 1, 0);
@@ -604,7 +603,7 @@ INSERT INTO `sys_user_role` VALUES (5, 14, 1);
 
 
 -- ----------------------------
--- Table structure for sys_user_social
+-- 表结构：sys_user_social
 -- ----------------------------
 -- 用户第三方账号绑定表（扫码登录、微信小程序登录）
 -- 唯一键含 tenant_id：openid 只在单个微信应用内唯一
@@ -630,7 +629,7 @@ CREATE TABLE `sys_user_social`  (
 
 
 -- ----------------------------
--- Table structure for sys_log
+-- 表结构：sys_log
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_log`;
 CREATE TABLE `sys_log` (
@@ -661,7 +660,7 @@ CREATE TABLE `sys_log` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='系统操作日志表';
 
 -- ----------------------------
--- Table structure for gen_table
+-- 表结构：gen_table
 -- ----------------------------
 DROP TABLE IF EXISTS `gen_table`;
 CREATE TABLE `gen_table` (
@@ -683,7 +682,7 @@ CREATE TABLE `gen_table` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='代码生成配置表';
 
 -- ----------------------------
--- Table structure for gen_table_column
+-- 表结构：gen_table_column
 -- ----------------------------
 DROP TABLE IF EXISTS `gen_table_column`;
 CREATE TABLE `gen_table_column` (
@@ -823,7 +822,7 @@ CREATE TABLE `sys_tenant` (
 ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COMMENT='系统租户表';
 
 -- ----------------------------
--- Records of sys_tenant
+-- 表数据：sys_tenant
 -- ----------------------------
 INSERT INTO `sys_tenant` (
   `id`,
@@ -842,7 +841,7 @@ INSERT INTO `sys_tenant` (
   `update_time`
 ) VALUES
   (0, '平台租户', 'PLATFORM', '系统管理员', '18888888888', 'admin@youlai.tech', 'vue.youlai.tech', NULL, NULL, 1, '平台租户', NULL, now(), now()),
-  (1, '演示租户', 'DEMO', '演示用户', '18812345679', 'demo.youlai.tech', 'demo.youlai.tech', NULL, 2, 1, '演示租户', NULL, now(), now());
+  (1, '演示租户', 'DEMO', '演示用户', '18812345679', 'demo@youlai.tech', 'demo.youlai.tech', NULL, 2, 1, '演示租户', NULL, now(), now());
 
 -- ----------------------------
 -- 应用管理表（平台级，记录各渠道小程序的 AppId/密钥与归属租户）

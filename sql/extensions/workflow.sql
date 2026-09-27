@@ -9,12 +9,10 @@
 -- 本脚本不含建表；且其租户隔离走引擎原生 TENANT_ID_ 列，
 -- 已在 TenantAccessHandler 按前缀排除（不经过 MyBatis-Plus 租户拦截器）。
 --
--- 与单租户版（youlai-boot/sql/extensions/workflow.sql）的差异：
---   1. 菜单段不写 always_show，并需补登记 sys_tenant_menu / sys_tenant_plan_menu
---   2. 授权写 3 列（role_id, menu_id, tenant_id）
---   3. 演示角色/用户归属演示租户(tenant_id=1)：角色 8-10、用户 10-12
---      （租户版角色 1-7 属平台租户、13-15 属演示租户，用户 1-9 已占用，故顺延）
---   4. 发起表单按租户各一套：平台租户 1004-1007、演示租户 1014-1017
+-- 菜单段不写 always_show，并登记 sys_tenant_menu / sys_tenant_plan_menu；
+-- 授权写 3 列（role_id, menu_id, tenant_id）；
+-- 演示角色/用户归属演示租户(tenant_id=1)：角色 8-10、用户 10-12；
+-- 发起表单按租户各一套：平台租户 1004-1007、演示租户 1014-1017
 -- ----------------------------------------------------------------------------
 
 USE `youlai_admin_tenant`;
@@ -81,9 +79,7 @@ INSERT IGNORE INTO `sys_role_menu` VALUES (10, 9, 1), (10, 904, 1), (10, 905, 1)
 
 -- ----------------------------
 -- 演示角色与用户（归属演示租户 tenant_id=1，密码 123456）
--- 审批环节按 BPMN candidateGroups 绑定专用角色，不依赖 ADMIN
--- 注：仅预置演示租户；运行期新建的租户如需跑演示流程，
---     需在 TenantServiceImpl.createTenantWithInit 中一并播种这些角色
+-- 审批环节按 BPMN candidateGroups 绑定专用角色
 -- ----------------------------
 INSERT IGNORE INTO `sys_role` (`id`, `tenant_id`, `name`, `code`, `sort`, `status`, `data_scope`, `create_time`, `update_time`, `is_deleted`) VALUES
 (8, 1, '总经理', 'GENERAL_MANAGER', 8, 1, 4, now(), now(), 0),

@@ -5,13 +5,11 @@
 -- 动态表单模块扩展脚本（全量执行，可重复运行）
 -- 前置：请先执行 ../youlai_admin_tenant.sql
 --
--- 与单租户版（youlai-boot/sql/extensions/dynamic-form.sql）的差异，仅三处：
---   1. 三张业务表均带 tenant_id，由 MyBatis-Plus 租户拦截器自动隔离（不入 ignore-tables）
---   2. 菜单段不写 always_show，scope 走默认值 2（业务菜单）
---   3. 菜单需额外登记 sys_tenant_menu / sys_tenant_plan_menu，授权写 3 列（含 tenant_id）
+-- 三张业务表均带 tenant_id，由 MyBatis-Plus 租户拦截器自动隔离（不入 ignore-tables）
+-- 菜单段不写 always_show，scope 走默认值 2（业务菜单）
+-- 菜单需额外登记 sys_tenant_menu / sys_tenant_plan_menu，授权写 3 列（含 tenant_id）
 --
 -- 示例表单 ID 段：平台租户(0) = 1001-1003，演示租户(1) = 1011-1013。
--- 表单数据是租户私有资源（同 formKey 在不同租户各有一份），故按租户各建一套。
 -- 后续工作流扩展使用 1004-1007(租户0) / 1014-1017(租户1)。
 -- ----------------------------------------------------------------------------
 
@@ -21,7 +19,7 @@ SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
 -- ----------------------------
--- Table structure for form_definition
+-- 表结构：form_definition
 -- ----------------------------
 DROP TABLE IF EXISTS `form_definition`;
 CREATE TABLE `form_definition` (
@@ -47,7 +45,7 @@ CREATE TABLE `form_definition` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='表单定义表';
 
 -- ----------------------------
--- Table structure for form_data
+-- 表结构：form_data
 -- ----------------------------
 DROP TABLE IF EXISTS `form_data`;
 CREATE TABLE `form_data` (
@@ -67,7 +65,7 @@ CREATE TABLE `form_data` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='表单数据表';
 
 -- ----------------------------
--- Table structure for form_snapshot
+-- 表结构：form_snapshot
 -- ----------------------------
 -- 版本快照表：发布时固化规则，数据回显按提交时版本加载，
 -- 防止表单定义变更（字段删除/改名）导致历史数据回显漂移；
