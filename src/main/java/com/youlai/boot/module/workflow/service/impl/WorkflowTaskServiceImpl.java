@@ -65,7 +65,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class WorkflowTaskServiceImpl implements WorkflowTaskService {
 
-    /** 系统提示词名称，对应 resources/prompts 下的相对路径 */
+    // 系统提示词名称，对应 resources/prompts 下的相对路径
     private static final String SYSTEM_PROMPT_PATH = "workflow/summary.md";
 
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();

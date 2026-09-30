@@ -31,10 +31,4 @@ public interface UserNoticeService extends IService<UserNotice> {
      */
     IPage<UserNoticePageVO> getMyNoticePage(Page<NoticePageVO> page, NoticeQuery queryParams);
 
-    /**
-     * 获取当前用户未读通知数量
-     *
-     * @return 未读通知数量
-     */
-    long getUnreadCount();
 }

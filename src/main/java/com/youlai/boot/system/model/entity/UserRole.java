@@ -25,19 +25,13 @@ public class UserRole {
         this.roleId = roleId;
     }
 
-    /**
-     * 用户ID
-     */
+    // 用户ID
     private Long userId;
 
-    /**
-     * 角色ID
-     */
+    // 角色ID
     private Long roleId;
 
-    /**
-     * 租户ID（多租户模式）
-     */
+    // 租户ID（多租户模式）
     @TableField("tenant_id")
     @JsonInclude(value = JsonInclude.Include.NON_NULL)
     private Long tenantId;

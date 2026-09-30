@@ -14,13 +14,6 @@ import java.util.TimeZone;
 /**
  * Jackson 全局序列化配置
  *
- * <p>统一序列化策略：</p>
- * <ul>
- *   <li>统一时区 GMT+8，日期格式 yyyy-MM-dd HH:mm:ss</li>
- *   <li>Long/BigInteger 序列化为字符串，避免前端精度丢失</li>
- *   <li>禁用 WRITE_DATES_AS_TIMESTAMPS，避免日期输出为时间戳</li>
- * </ul>
- *
  * @author Ray.Hao
  * @since 2026/1/12
  */
@@ -29,9 +22,6 @@ public class JacksonConfig {
 
     /**
      * 全局 JsonMapper
-     *
-     * <p>由 Spring Boot 自动装配到 Jackson 相关的 HttpMessageConverter 中，作为全局 JSON
-     * 序列化/反序列化行为的唯一入口。</p>
      */
     @Bean
     public JsonMapper objectMapper() {

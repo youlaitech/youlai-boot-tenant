@@ -28,8 +28,6 @@ import java.util.stream.Collectors;
 
 /**
  * 用户导入读取器。
- * <p>
- * 基于 EasyExcel 的 {@link AnalysisEventListener}，逐行读取 Excel 并完成校验、持久化。
  *
  * @author Ray
  * @since 2022/4/10
@@ -37,9 +35,7 @@ import java.util.stream.Collectors;
 @Slf4j
 public class UserImportReader extends AnalysisEventListener<UserImportDTO> {
 
-    /**
-     * Excel 导入结果
-     */
+    // Excel 导入结果
     @Getter
     private final ExcelResult excelResult;
 
@@ -52,9 +48,7 @@ public class UserImportReader extends AnalysisEventListener<UserImportDTO> {
     private final List<Dept> deptList;
     private final List<DictItem> genderList;
 
-    /**
-     * 当前行
-     */
+    // 当前行
     private Integer currentRow = 1;
 
     /**
@@ -77,9 +71,6 @@ public class UserImportReader extends AnalysisEventListener<UserImportDTO> {
 
     /**
      * 每一条数据解析都会来调用
-     * <p>
-     * 1. 数据校验；全字段校验
-     * 2. 数据持久化；
      *
      * @param userImportDto 一行数据，类似于 {@link AnalysisContext#readRowHolder()}
      */

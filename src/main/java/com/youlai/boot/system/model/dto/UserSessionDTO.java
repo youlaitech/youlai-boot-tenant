@@ -14,19 +14,13 @@ import java.util.Set;
 @Data
 public class UserSessionDTO {
 
-    /**
-     * 用户名
-     */
+    // 用户名
     private String username;
 
-    /**
-     * 用户会话ID集合
-     */
+    // 用户会话ID集合
     private Set<String> sessionIds;
 
-    /**
-     * 最后活动时间
-     */
+    // 最后活动时间
     private long lastActiveTime;
 
     public UserSessionDTO(String username) {

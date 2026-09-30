@@ -31,15 +31,7 @@ public class TenantAccessHandler implements TenantLineHandler {
             "columns"
     );
 
-    /**
-     * 不参与 MyBatis-Plus 租户隔离的表前缀
-     *
-     * <p>Flowable 引擎表（act_* / flw_*）为多租户共享，但不能由本拦截器加租户条件：引擎租户列名是
-     * TENANT_ID_（与本项目的 tenant_id 不同），且这些表由 Flowable 自己的 mapper 读写，注入条件会破坏引擎 SQL。</p>
-     *
-     * <p>租户隔离由 Flowable 原生 API 承担（部署/启动带 tenantId、查询带 taskTenantId 等）。用前缀
-     * 而非枚举表名，避免引擎升级新增表后清单腐化。</p>
-     */
+    // 不参与 MyBatis-Plus 租户隔离的表前缀
     private static final List<String> IGNORE_TABLE_PREFIXES = List.of("act_", "flw_");
 
     @PostConstruct

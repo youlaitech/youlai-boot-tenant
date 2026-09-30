@@ -22,7 +22,6 @@ import java.io.IOException;
 
 /**
  * 租户上下文过滤器
- * <p>从 Token 解析租户ID写入线程上下文，请求结束自动清除</p>
  *
  * @author Ray.Hao
  * @since 3.0.0

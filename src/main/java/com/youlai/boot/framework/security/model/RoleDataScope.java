@@ -19,19 +19,13 @@ public class RoleDataScope implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    /**
-     * 角色编码
-     */
+    // 角色编码
     private String roleCode;
 
-    /**
-     * 数据权限范围
-     */
+    // 数据权限范围
     private Integer dataScope;
 
-    /**
-     * 自定义部门ID列表
-     */
+    // 自定义部门ID列表
     private List<Long> customDeptIds;
 
 }

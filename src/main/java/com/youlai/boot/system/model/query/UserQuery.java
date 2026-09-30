@@ -34,9 +34,7 @@ public class UserQuery extends BaseQuery {
     @Schema(description = "创建时间范围")
     private List<String> createTime;
 
-    /**
-     * 是否超级管理员
-     */
+    // 是否超级管理员
     @JsonIgnore
     @Schema(hidden = true)
     private Boolean isRoot;

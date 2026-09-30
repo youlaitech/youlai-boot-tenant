@@ -17,13 +17,9 @@ import lombok.NoArgsConstructor;
 @TableName("sys_tenant_plan_menu")
 public class TenantPlanMenu {
 
-    /**
-     * 套餐ID
-     */
+    // 套餐ID
     private Long planId;
 
-    /**
-     * 菜单ID
-     */
+    // 菜单ID
     private Long menuId;
 }

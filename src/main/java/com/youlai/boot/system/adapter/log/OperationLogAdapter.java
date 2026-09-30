@@ -11,7 +11,6 @@ import org.springframework.stereotype.Component;
 
 /**
  * 操作日志适配器
- * <p>实现 {@link OperationLogPort}，落库 sys_log</p>
  *
  * @author Ray.Hao
  * @since 4.7.0
@@ -25,9 +24,6 @@ public class OperationLogAdapter implements OperationLogPort {
 
     /**
      * 记录操作日志
-     *
-     * <p>日志在独立线程池中落库，租户上下文由切面带过来，这里显式写入 tenant_id；
-     * 线程内拿不到租户上下文时（定时任务、未登录请求）跳过租户过滤，避免拦截器补租户条件失败。</p>
      */
     @Override
     public void record(OperationLog operationLog) {

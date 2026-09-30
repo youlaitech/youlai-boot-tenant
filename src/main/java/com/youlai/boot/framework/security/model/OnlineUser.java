@@ -22,39 +22,25 @@ public class OnlineUser implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    /**
-     * 用户ID
-     */
+    // 用户ID
     private Long userId;
 
-    /**
-     * 用户名
-     */
+    // 用户名
     private String username;
 
-    /**
-     * 部门ID
-     */
+    // 部门ID
     private Long deptId;
 
-    /**
-     * 数据权限列表
-     */
+    // 数据权限列表
     private List<RoleDataScope> dataScopes;
 
-    /**
-     * 租户ID
-     */
+    // 租户ID
     private Long tenantId;
 
-    /**
-     * 能否切换租户
-     */
+    // 能否切换租户
     private Boolean canSwitchTenant;
 
-    /**
-     * 角色集合
-     */
+    // 角色集合
     private Set<String> roles;
 
 }

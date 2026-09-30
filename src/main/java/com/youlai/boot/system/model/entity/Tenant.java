@@ -18,60 +18,38 @@ public class Tenant {
     @TableId(value = "id", type = IdType.AUTO)
     private Long id;
 
-    /**
-     * 租户名称
-     */
+    // 租户名称
     private String name;
 
-    /**
-     * 租户编码（唯一）
-     */
+    // 租户编码（唯一）
     private String code;
 
-    /**
-     * 联系人姓名
-     */
+    // 联系人姓名
     private String contactName;
 
-    /**
-     * 联系人电话
-     */
+    // 联系人电话
     private String contactPhone;
 
-    /**
-     * 联系人邮箱
-     */
+    // 联系人邮箱
     private String contactEmail;
 
-    /**
-     * 租户域名（用于域名识别）
-     */
+    // 租户域名（用于域名识别）
     private String domain;
 
-    /**
-     * 租户Logo
-     */
+    // 租户Logo
     private String logo;
 
-    /**
-     * 套餐ID
-     */
+    // 套餐ID
     @TableField(value = "plan_id")
     private Long planId;
 
-    /**
-     * 状态(1-正常 0-禁用)
-     */
+    // 状态(1-正常 0-禁用)
     private Integer status;
 
-    /**
-     * 备注
-     */
+    // 备注
     private String remark;
 
-    /**
-     * 过期时间（NULL表示永不过期）
-     */
+    // 过期时间（NULL表示永不过期）
     @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private LocalDateTime expireTime;
 

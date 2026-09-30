@@ -19,35 +19,23 @@ import java.time.LocalDateTime;
 @TableName("sys_tenant_plan")
 public class TenantPlan {
 
-    /**
-     * 套餐ID
-     */
+    // 套餐ID
     @TableId(type = IdType.AUTO)
     private Long id;
 
-    /**
-     * 套餐名称
-     */
+    // 套餐名称
     private String name;
 
-    /**
-     * 套餐编码
-     */
+    // 套餐编码
     private String code;
 
-    /**
-     * 状态(1-启用 0-停用)
-     */
+    // 状态(1-启用 0-停用)
     private Integer status;
 
-    /**
-     * 排序
-     */
+    // 排序
     private Integer sort;
 
-    /**
-     * 备注
-     */
+    // 备注
     private String remark;
 
     @TableField(fill = FieldFill.INSERT)

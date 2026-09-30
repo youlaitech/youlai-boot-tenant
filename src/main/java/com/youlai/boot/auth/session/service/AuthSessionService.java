@@ -17,8 +17,6 @@ import org.springframework.stereotype.Service;
 /**
  * 登录态服务
  *
- * <p>承载各登录方式共用的注销、令牌刷新与租户切换。</p>
- *
  * @author Ray.Hao
  * @since 4.8.0
  */

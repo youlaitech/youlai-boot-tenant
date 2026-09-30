@@ -24,9 +24,6 @@ import java.time.LocalDateTime;
 
 /**
  * 阿里云 OSS 文件存储服务。
- * <p>
- * 当 {@code storage.type=aliyun} 时生效。
- * 上传文件按日期分目录存储，URL 格式：{@code https://bucket.endpoint/yyyyMMdd/uuid.suffix}。
  */
 @Component
 @ConditionalOnProperty(value = "storage.type", havingValue = "aliyun")
@@ -35,13 +32,13 @@ import java.time.LocalDateTime;
 @Data
 public class AliyunFileServiceImpl implements FileService {
 
-    /** OSS 地域节点，如 {@code oss-cn-hangzhou.aliyuncs.com} */
+    // OSS 地域节点，如 {@code oss-cn-hangzhou.aliyuncs.com}
     private String endpoint;
-    /** AccessKey ID */
+    // 访问密钥 ID
     private String accessKeyId;
-    /** AccessKey Secret */
+    // 访问密钥 Secret
     private String accessKeySecret;
-    /** 存储空间名称 */
+    // 存储空间名称
     private String bucket;
 
     private OSS aliyunOssClient;

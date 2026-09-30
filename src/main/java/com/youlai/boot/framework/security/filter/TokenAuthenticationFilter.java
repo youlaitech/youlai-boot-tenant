@@ -24,9 +24,7 @@ import java.io.IOException;
  */
 public class TokenAuthenticationFilter extends OncePerRequestFilter {
 
-    /**
-     * Token 管理器
-     */
+    // Token 管理器
     private final TokenManager tokenManager;
 
     public TokenAuthenticationFilter(TokenManager tokenManager) {

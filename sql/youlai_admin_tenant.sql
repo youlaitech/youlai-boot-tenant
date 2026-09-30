@@ -151,15 +151,13 @@ CREATE TABLE `sys_menu`  (
 -- ----------------------------
 -- 表数据：sys_menu
 -- ----------------------------
--- 顶级菜单（基础段 ID=sort 1-7）：平台管理(1)/系统管理(2)/代码生成(3)/通用组件(4)/多级菜单(5)/路由参数(6)/项目资源(7)
 -- ID 规则：子 ID = 父 ID × 100 + 两位序号（如 10101 即租户管理 101 的第 1 个按钮），tree_path 与 ID 同构可机器校验
 INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (1, 0, '0', '平台管理', 'C', '', '/platform', 'Layout', NULL, NULL, 1, 1, 'el-icon-Platform', '/platform/tenant', now(), now(), NULL);
 INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (2, 0, '0', '系统管理', 'C', '', '/system', 'Layout', NULL, NULL, 1, 2, 'system', '/system/user', now(), now(), NULL);
 INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (3, 0, '0', '代码生成', 'C', '', '/codegen', 'Layout', NULL, NULL, 1, 3, 'code', '/codegen/index', now(), now(), NULL);
 INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (4, 0, '0', '通用组件', 'C', '', '/component', 'Layout', NULL, NULL, 1, 4, 'el-icon-SetUp', '/component/basic/icon-demo', now(), now(), NULL);
 INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (5, 0, '0', '多级菜单', 'C', '', '/multi-level', 'Layout', NULL, NULL, 1, 5, 'el-icon-Guide', '/multi-level/level-one/level-two/level-three-a', now(), now(), NULL);
-INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (6, 0, '0', '路由参数', 'C', '', '/route-param', 'Layout', NULL, NULL, 1, 6, 'el-icon-Share', '/route-param/route-param-type1', now(), now(), NULL);
-INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (7, 0, '0', '项目资源', 'C', '', '/resource', 'Layout', NULL, NULL, 1, 7, 'document', '/resource/practice-doc', now(), now(), NULL);
+INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (6, 0, '0', '路由示例', 'C', '', '/route-example', 'Layout', NULL, NULL, 1, 6, 'el-icon-Share', '/route-example/route-param', now(), now(), NULL);
 -- 平台管理
 INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (101, 1, '0,1', '租户管理', 'M', 'Tenant', 'tenant', 'system/tenant/index', NULL, 1, 1, 1, 'el-icon-OfficeBuilding', NULL, now(), now(), NULL);
 INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (10101, 101, '0,1,101', '租户查询', 'B', NULL, '', NULL, 'sys:tenant:list', NULL, 1, 1, '', NULL, now(), now(), NULL);
@@ -255,18 +253,12 @@ INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_n
 INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (50101, 501, '0,5,501', '二级菜单', 'C', '', 'level-two', 'Layout', NULL, NULL, 1, 1, '', NULL, now(), now(), NULL);
 INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (5010101, 50101, '0,5,501,50101', '三级菜单 A', 'M', 'MultiLevelLevelThreeA', 'level-three-a', 'demo/route/multi-level/level-one/level-two/level-three-a/index', NULL, 1, 1, 1, '', '', now(), now(), NULL);
 INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (5010102, 50101, '0,5,501,50101', '三级菜单 B', 'M', 'MultiLevelLevelThreeB', 'level-three-b', 'demo/route/multi-level/level-one/level-two/level-three-b/index', NULL, 1, 1, 2, '', '', now(), now(), NULL);
--- 路由参数
-INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (601, 6, '0,6', '路由参数(type=1)', 'M', 'RouteParamType1', 'route-param-type1', 'demo/route/route-param', NULL, 1, 1, 1, 'el-icon-Star', NULL, now(), now(), '{\"type\": \"1\"}');
-INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (602, 6, '0,6', '路由参数(type=2)', 'M', 'RouteParamType2', 'route-param-type2', 'demo/route/route-param', NULL, 1, 1, 2, 'el-icon-StarFilled', NULL, now(), now(), '{\"type\": \"2\"}');
--- 项目资源（原"项目文档"；范围扩展为文档 + 接口 + 源码仓库的资源导航）
-INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `external_url`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (701, 7, '0,7', '实战文档(内嵌)', 'E', 'PracticeDoc', 'practice-doc', 'iframe', 'https://juejin.cn/post/7228990409909108793', NULL, 1, 1, 1, 'el-icon-Document', '', now(), now(), NULL);
-INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `external_url`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (702, 7, '0,7', '实战文档(外链)', 'E', NULL, NULL, NULL, 'https://juejin.cn/post/7228990409909108793', NULL, NULL, 1, 2, 'el-icon-Link', '', now(), now(), NULL);
-INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `external_url`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (703, 7, '0,7', '接口文档', 'E', 'Apifox', 'apifox', 'iframe', 'https://www.apifox.cn/apidoc/shared-195e783f-4d85-4235-a038-eec696de4ea5', NULL, 1, 1, 3, 'api', '', now(), now(), NULL);
-INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `external_url`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (704, 7, '0,7', '后端文档', 'E', NULL, NULL, NULL, 'https://youlai.blog.csdn.net/article/details/145178880', NULL, NULL, 1, 4, 'document', '', now(), now(), NULL);
-INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `external_url`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (705, 7, '0,7', '移动端文档', 'E', NULL, NULL, NULL, 'https://youlai.blog.csdn.net/article/details/143222890', NULL, NULL, 1, 5, 'document', '', now(), now(), NULL);
-INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `external_url`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (706, 7, '0,7', '前端仓库', 'E', NULL, NULL, NULL, 'https://gitee.com/youlaiorg/vue3-element-admin', NULL, NULL, 1, 6, 'gitee', '', now(), now(), NULL);
-INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `external_url`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (707, 7, '0,7', '后端仓库', 'E', NULL, NULL, NULL, 'https://gitee.com/youlaiorg/youlai-boot', NULL, NULL, 1, 7, 'gitee', '', now(), now(), NULL);
-INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `external_url`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (708, 7, '0,7', '移动端仓库', 'E', NULL, NULL, NULL, 'https://gitee.com/youlaiorg/vue-uniapp-template', NULL, NULL, 1, 8, 'gitee', '', now(), now(), NULL);
+-- 路由示例
+INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (601, 6, '0,6', '路由参数', 'M', 'RouteParam', 'route-param', 'demo/route/route-param', NULL, 1, 1, 1, 'el-icon-Star', NULL, now(), now(), NULL);
+INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (602, 6, '0,6', '页面缓存', 'M', 'RouteCache', 'cache', 'demo/route/cache/index', NULL, 1, 1, 2, 'el-icon-Stopwatch', NULL, now(), now(), NULL);
+INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (603, 6, '0,6', '页面跳转', 'M', 'RouteNavigate', 'navigate', 'demo/route/navigate/index', NULL, 1, 1, 3, 'el-icon-Position', NULL, now(), now(), NULL);
+INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `external_url`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (604, 6, '0,6', '内嵌页面', 'E', 'PracticeDoc', 'iframe', 'iframe', 'https://www.apifox.cn/apidoc/shared-195e783f-4d85-4235-a038-eec696de4ea5', NULL, 1, 1, 4, 'el-icon-Document', '', now(), now(), NULL);
+INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `external_url`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (605, 6, '0,6', '外部链接', 'E', NULL, NULL, NULL, 'https://juejin.cn/post/7228990409909108793', NULL, NULL, 1, 5, 'el-icon-Link', '', now(), now(), NULL);
 
 -- ----------------------------
 -- 菜单 scope 初始化
@@ -425,7 +417,7 @@ INSERT IGNORE INTO `sys_role_dept` VALUES (0, 7, 2);
 -- ============================================
 -- ROOT 角色菜单权限（role_id=1）- 拥有所有权限
 -- 顶级目录
-INSERT INTO `sys_role_menu` VALUES (1, 1, 0), (1, 2, 0), (1, 3, 0), (1, 7, 0), (1, 4, 0), (1, 5, 0), (1, 6, 0);
+INSERT INTO `sys_role_menu` VALUES (1, 1, 0), (1, 2, 0), (1, 3, 0), (1, 4, 0), (1, 5, 0), (1, 6, 0);
 -- 平台管理
 INSERT INTO `sys_role_menu` VALUES (1, 101, 0), (1, 10101, 0), (1, 10102, 0), (1, 10103, 0), (1, 10104, 0), (1, 10105, 0), (1, 10106, 0), (1, 10107, 0);
 INSERT INTO `sys_role_menu` VALUES (1, 102, 0), (1, 10201, 0), (1, 10202, 0), (1, 10203, 0), (1, 10204, 0), (1, 10205, 0);
@@ -441,23 +433,19 @@ INSERT INTO `sys_role_menu` VALUES (1, 207, 0);
 INSERT INTO `sys_role_menu` VALUES (1, 209, 0), (1, 20901, 0), (1, 20902, 0), (1, 20903, 0), (1, 20904, 0), (1, 20905, 0), (1, 20906, 0);
 -- 代码生成
 INSERT INTO `sys_role_menu` VALUES (1, 301, 0);
--- 平台文档
-INSERT INTO `sys_role_menu` VALUES (1, 702, 0), (1, 704, 0), (1, 705, 0), (1, 701, 0);
--- 接口文档
-INSERT INTO `sys_role_menu` VALUES (1, 703, 0);
 -- 组件封装
 INSERT INTO `sys_role_menu` VALUES (1, 40201, 0), (1, 40202, 0), (1, 40203, 0), (1, 40204, 0), (1, 40301, 0), (1, 40205, 0), (1, 40102, 0), (1, 40103, 0), (1, 40304, 0);
 -- 功能演示 / 多级菜单
 INSERT INTO `sys_role_menu` VALUES (1, 40101, 0), (1, 40104, 0), (1, 40303, 0), (1, 40302, 0), (1, 501, 0), (1, 50101, 0), (1, 5010101, 0), (1, 5010102, 0);
--- 路由参数
-INSERT INTO `sys_role_menu` VALUES (1, 601, 0), (1, 602, 0);
+-- 路由示例
+INSERT INTO `sys_role_menu` VALUES (1, 601, 0), (1, 602, 0), (1, 603, 0), (1, 604, 0), (1, 605, 0);
 -- 应用管理（平台级）
 INSERT INTO `sys_role_menu` VALUES (1, 103, 0), (1, 10301, 0), (1, 10302, 0), (1, 10303, 0), (1, 10304, 0), (1, 10305, 0);
 
 -- ============================================
 -- 系统管理员角色菜单权限（role_id=2）
 -- 顶级目录
-INSERT INTO `sys_role_menu` VALUES (2, 1, 0), (2, 2, 0), (2, 3, 0), (2, 7, 0), (2, 4, 0), (2, 5, 0), (2, 6, 0);
+INSERT INTO `sys_role_menu` VALUES (2, 1, 0), (2, 2, 0), (2, 3, 0), (2, 4, 0), (2, 5, 0), (2, 6, 0);
  -- 平台管理
  INSERT INTO `sys_role_menu` VALUES (2, 101, 0), (2, 10101, 0), (2, 10102, 0), (2, 10103, 0), (2, 10104, 0), (2, 10105, 0), (2, 10106, 0), (2, 10107, 0);
  INSERT INTO `sys_role_menu` VALUES (2, 102, 0), (2, 10201, 0), (2, 10202, 0), (2, 10203, 0), (2, 10204, 0), (2, 10205, 0);
@@ -473,16 +461,12 @@ INSERT INTO `sys_role_menu` VALUES (2, 208, 0), (2, 20801, 0), (2, 20802, 0), (2
 INSERT INTO `sys_role_menu` VALUES (2, 209, 0), (2, 20901, 0), (2, 20902, 0), (2, 20903, 0), (2, 20904, 0), (2, 20905, 0), (2, 20906, 0);
 -- 代码生成
 INSERT INTO `sys_role_menu` VALUES (2, 301, 0);
--- 平台文档
-INSERT INTO `sys_role_menu` VALUES (2, 702, 0), (2, 704, 0), (2, 705, 0), (2, 701, 0);
--- 接口文档
-INSERT INTO `sys_role_menu` VALUES (2, 703, 0);
 -- 组件封装
 INSERT INTO `sys_role_menu` VALUES (2, 40201, 0), (2, 40202, 0), (2, 40203, 0), (2, 40204, 0), (2, 40301, 0), (2, 40205, 0), (2, 40102, 0), (2, 40103, 0), (2, 40304, 0);
 -- 功能演示 / 多级菜单
 INSERT INTO `sys_role_menu` VALUES (2, 40101, 0), (2, 40104, 0), (2, 40303, 0), (2, 40302, 0), (2, 501, 0), (2, 50101, 0), (2, 5010101, 0), (2, 5010102, 0);
--- 路由参数
-INSERT INTO `sys_role_menu` VALUES (2, 601, 0), (2, 602, 0);
+-- 路由示例
+INSERT INTO `sys_role_menu` VALUES (2, 601, 0), (2, 602, 0), (2, 603, 0), (2, 604, 0), (2, 605, 0);
 -- 应用管理（平台级）
 INSERT INTO `sys_role_menu` VALUES (2, 103, 0), (2, 10301, 0), (2, 10302, 0), (2, 10303, 0), (2, 10304, 0), (2, 10305, 0);
 
@@ -499,7 +483,7 @@ INSERT INTO `sys_role_menu` VALUES (7, 2, 0), (7, 201, 0), (7, 20101, 0), (7, 20
 -- ============================================
 -- 演示租户管理员（role_id=13）- 拥有系统管理权限（不包含平台管理）
 -- 顶级目录（仅系统管理相关）
-INSERT INTO `sys_role_menu` VALUES (13, 2, 1), (13, 3, 1), (13, 7, 1), (13, 4, 1), (13, 5, 1), (13, 6, 1);
+INSERT INTO `sys_role_menu` VALUES (13, 2, 1), (13, 3, 1), (13, 4, 1), (13, 5, 1), (13, 6, 1);
 -- 系统管理（租户侧）
 INSERT INTO `sys_role_menu` VALUES (13, 201, 1), (13, 20101, 1), (13, 20102, 1), (13, 20103, 1), (13, 20104, 1), (13, 20105, 1), (13, 20106, 1), (13, 20107, 1);
 INSERT INTO `sys_role_menu` VALUES (13, 202, 1), (13, 20201, 1), (13, 20202, 1), (13, 20203, 1), (13, 20204, 1), (13, 20205, 1);
@@ -510,16 +494,12 @@ INSERT INTO `sys_role_menu` VALUES (13, 207, 1);
 INSERT INTO `sys_role_menu` VALUES (13, 209, 1), (13, 20901, 1), (13, 20902, 1), (13, 20903, 1), (13, 20904, 1), (13, 20905, 1), (13, 20906, 1);
 -- 代码生成
 INSERT INTO `sys_role_menu` VALUES (13, 301, 1);
--- 平台文档
-INSERT INTO `sys_role_menu` VALUES (13, 702, 1), (13, 704, 1), (13, 705, 1), (13, 701, 1);
--- 接口文档
-INSERT INTO `sys_role_menu` VALUES (13, 703, 1);
 -- 组件封装
 INSERT INTO `sys_role_menu` VALUES (13, 40201, 1), (13, 40202, 1), (13, 40203, 1), (13, 40204, 1), (13, 40301, 1), (13, 40205, 1), (13, 40102, 1), (13, 40103, 1), (13, 40304, 1);
 -- 功能演示 / 多级菜单
 INSERT INTO `sys_role_menu` VALUES (13, 40101, 1), (13, 40104, 1), (13, 40303, 1), (13, 40302, 1), (13, 501, 1), (13, 50101, 1), (13, 5010101, 1), (13, 5010102, 1);
--- 路由参数
-INSERT INTO `sys_role_menu` VALUES (13, 601, 1), (13, 602, 1);
+-- 路由示例
+INSERT INTO `sys_role_menu` VALUES (13, 601, 1), (13, 602, 1), (13, 603, 1), (13, 604, 1), (13, 605, 1);
 
 -- 演示租户系统管理员（role_id=15）- 复用演示租户管理员菜单权限
 INSERT INTO `sys_role_menu` (role_id, menu_id, tenant_id)
@@ -527,8 +507,8 @@ INSERT INTO `sys_role_menu` (role_id, menu_id, tenant_id)
 
 -- 演示普通用户（role_id=14）- 仅查看权限
 INSERT INTO `sys_role_menu` VALUES (14, 2, 1), (14, 201, 1), (14, 20101, 1), (14, 202, 1), (14, 20201, 1), (14, 204, 1), (14, 20401, 1), (14, 205, 1), (14, 20501, 1), (14, 207, 1), (14, 209, 1), (14, 20901, 1);
-INSERT INTO `sys_role_menu` VALUES (1, 20701, 0), (1, 401, 0), (1, 402, 0), (1, 403, 0), (1, 706, 0), (1, 707, 0), (1, 708, 0);
-INSERT INTO `sys_role_menu` VALUES (2, 20701, 0), (2, 401, 0), (2, 402, 0), (2, 403, 0), (2, 706, 0), (2, 707, 0), (2, 708, 0);
+INSERT INTO `sys_role_menu` VALUES (1, 20701, 0), (1, 401, 0), (1, 402, 0), (1, 403, 0);
+INSERT INTO `sys_role_menu` VALUES (2, 20701, 0), (2, 401, 0), (2, 402, 0), (2, 403, 0);
 -- ----------------------------
 -- 表结构：sys_user
 -- ----------------------------

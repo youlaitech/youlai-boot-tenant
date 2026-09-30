@@ -268,9 +268,6 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
 
     /**
      * 是否具备租户切换权限
-     * <p>
-     * 用户拥有的任意权限标识与 {@link SystemConstants#TENANT_SWITCH_PERMISSION} 通配匹配即通过
-     * </p>
      *
      * @param roles 角色编码集合
      * @return true 表示可切换租户
@@ -528,8 +525,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
             throw new BusinessException("手机号已被其他账号绑定");
         }
 
-        // String code = String.valueOf((int) ((Math.random() * 9 + 1) * 1000));
-        // TODO 为了方便测试，验证码固定为 123456，实际开发中在配置了厂商短信服务后，可以使用上面的随机验证码
+        // TODO 固定验证码 123456 便于测试，接入短信厂商后改为随机生成
         String code = "123456";
 
         Map<String, String> templateParams = new HashMap<>();
@@ -613,8 +609,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
             throw new BusinessException("邮箱已被其他账号绑定");
         }
 
-        // String code = String.valueOf((int) ((Math.random() * 9 + 1) * 1000));
-        // TODO 为了方便测试，验证码固定为 123456，实际开发中在配置了邮箱服务后，可以使用上面的随机验证码
+        // TODO 固定验证码 123456 便于测试，接入邮箱服务后改为随机生成
         String code = "123456";
 
         emailService.send(email, "邮箱验证码", "您的验证码为：" + code + "，请在5分钟内使用");

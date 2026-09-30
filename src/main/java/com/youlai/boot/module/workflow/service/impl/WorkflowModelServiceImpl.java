@@ -59,9 +59,7 @@ public class WorkflowModelServiceImpl implements WorkflowModelService {
     private final BpmnModelHelper bpmnModelHelper;
     private final RoleService roleService;
 
-    /**
-     * 新模型初始模板：开始 → 审批 → 结束，设计器打开即可直接编辑
-     */
+    // 新模型初始模板：开始 → 审批 → 结束，设计器打开即可直接编辑
     private static final String INITIAL_XML_TEMPLATE = """
             <?xml version="1.0" encoding="UTF-8"?>
             <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"

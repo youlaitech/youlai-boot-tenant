@@ -11,8 +11,6 @@ import java.time.LocalDateTime;
 /**
  * MyBatis-Plus 字段自动填充
  *
- * <p>自动填充 createTime/updateTime 和 tenantId</p>
- *
  * @author Ray.Hao
  * @since 3.0.0
  */

@@ -24,74 +24,46 @@ public class SecurityUserDetails implements UserDetails {
 
     private static final long serialVersionUID = 1L;
 
-    /**
-     * 用户ID
-     */
+    // 用户ID
     private Long userId;
 
-    /**
-     * 部门ID
-     */
+    // 部门ID
     private Long deptId;
 
-    /**
-     * 租户ID
-     */
+    // 租户ID
     private Long tenantId;
 
-    /**
-     * 用户名
-     */
+    // 用户名
     private String username;
 
-    /**
-     * 密码
-     */
+    // 密码
     private String password;
 
-    /**
-     * 昵称
-     */
+    // 昵称
     private String nickname;
 
-    /**
-     * 头像
-     */
+    // 头像
     private String avatar;
 
-    /**
-     * 手机号
-     */
+    // 手机号
     private String mobile;
 
-    /**
-     * 邮箱
-     */
+    // 邮箱
     private String email;
 
-    /**
-     * 性别
-     */
+    // 性别
     private Integer gender;
 
-    /**
-     * 状态
-     */
+    // 状态
     private Integer status;
 
-    /**
-     * 租户能否切换
-     */
+    // 租户能否切换
     private Boolean canSwitchTenant;
 
-    /**
-     * 角色编码集合
-     */
+    // 角色编码集合
     private Set<String> roleCodes;
 
-    /**
-     * 数据权限列表
-     */
+    // 数据权限列表
     private List<RoleDataScope> dataScopes;
 
     /**
@@ -122,9 +94,7 @@ public class SecurityUserDetails implements UserDetails {
                 : Collections.emptySet();
     }
 
-    /**
-     * 角色权限集合
-     */
+    // 角色权限集合
     private Set<GrantedAuthority> authorities;
 
     @Override

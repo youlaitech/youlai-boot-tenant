@@ -59,17 +59,4 @@ public class UserNoticeServiceImpl extends ServiceImpl<UserNoticeMapper, UserNot
         );
     }
 
-    /**
-     * 获取当前用户未读通知数量
-     *
-     * @return 未读通知数量
-     */
-    @Override
-    public long getUnreadCount() {
-        Long userId = SecurityUtils.getUserId();
-        return this.count(new LambdaQueryWrapper<UserNotice>()
-                .eq(UserNotice::getUserId, userId)
-                .eq(UserNotice::getIsRead, 0)
-        );
-    }
 }

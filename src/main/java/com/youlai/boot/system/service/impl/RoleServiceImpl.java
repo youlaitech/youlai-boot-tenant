@@ -101,9 +101,6 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
     /**
      * 角色编码下拉列表
      *
-     * <p>value 为角色编码（流程引擎候选组按编码匹配），与按 ID 取值的 {@link #listRoleOptions()} 区分。
-     * sys_role 走租户拦截器，此处自动限定当前租户的角色。</p>
-     *
      * @return 角色编码下拉列表
      */
     @Override

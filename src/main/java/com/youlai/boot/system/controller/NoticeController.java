@@ -143,10 +143,4 @@ public class NoticeController {
         return PageResult.success(result);
     }
 
-    @Operation(summary = "获取未读通知数量")
-    @GetMapping("/unread-count")
-    public Result<Long> getUnreadCount() {
-        long count = userNoticeService.getUnreadCount();
-        return Result.success(count);
-    }
 }

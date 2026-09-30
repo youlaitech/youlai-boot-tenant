@@ -2,8 +2,6 @@ package com.youlai.boot.framework.tenant;
 
 /**
  * 多租户上下文持有器。
- * <p>
- * 使用 ThreadLocal 存储当前线程的租户 ID 及忽略租户过滤标志。
  *
  * @author Ray.Hao
  * @since 3.0.0

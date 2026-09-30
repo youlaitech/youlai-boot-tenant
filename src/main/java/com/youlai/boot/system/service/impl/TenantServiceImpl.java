@@ -90,9 +90,6 @@ public class TenantServiceImpl extends ServiceImpl<TenantMapper, Tenant> impleme
 
     /**
      * 获取租户套餐菜单边界ID集合
-     * <p>
-     * 如果套餐菜单未配置，则兜底为所有业务菜单
-     * </p>
      *
      * @param planId 套餐ID
      * @return 菜单ID集合
@@ -349,10 +346,6 @@ public class TenantServiceImpl extends ServiceImpl<TenantMapper, Tenant> impleme
 
     /**
      * 播种工作流演示角色（总经理 / 财务 / 行政）
-     *
-     * <p>演示流程的 BPMN 以角色编码作为 candidateGroups 绑定审批人，缺少这三个角色时
-     * 发起页解析不到审批人。（演示流程由 {@code WorkflowDemoInitializer} 在应用启动时部署，
-     * 运行期新建的租户要到下次重启才生效。）</p>
      */
     private void saveWorkflowDemoRoles() {
         List<RoleForm> demoRoles = List.of(

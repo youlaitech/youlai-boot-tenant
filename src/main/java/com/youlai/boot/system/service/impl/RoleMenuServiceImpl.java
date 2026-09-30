@@ -33,7 +33,7 @@ public class RoleMenuServiceImpl extends ServiceImpl<RoleMenuMapper, RoleMenu> i
     private final RedisTemplate<String, Object> redisTemplate;
     private final TenantMapper tenantMapper;
 
-    /** 权限缓存TTL：10 分钟，过期后整 Key 消失触发回源重建，避免永久缓存陈旧 */
+    // 权限缓存TTL：10 分钟，过期后整 Key 消失触发回源重建，避免永久缓存陈旧
     private static final Duration ROLE_PERMS_TTL = Duration.ofSeconds(600);
 
     /**
@@ -253,7 +253,9 @@ public class RoleMenuServiceImpl extends ServiceImpl<RoleMenuMapper, RoleMenu> i
         return this.baseMapper.listMenuIdsByRoleId(roleId);
     }
 
-    /** 写入后刷新整 Key 的 TTL（滑动续期） */
+    /**
+     * 写入后刷新整 Key 的 TTL（滑动续期）
+     */
     private void refreshCacheTtl(String cacheKey) {
         redisTemplate.expire(cacheKey, ROLE_PERMS_TTL);
     }

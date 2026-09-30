@@ -40,9 +40,7 @@ public class WorkflowDemoServiceImpl implements WorkflowDemoService {
     private final FormDataService formDataService;
     private final BpmnModelHelper bpmnModelHelper;
 
-    /**
-     * 演示流程清单（key 与 resources/workflow/ 下同名 BPMN 文件的 process id 一致）
-     */
+    // 演示流程清单（key 与 resources/workflow/ 下同名 BPMN 文件的 process id 一致）
     private static final List<DemoProcess> DEMO_PROCESSES = List.of(
             new DemoProcess("leave", "请假审批"),
             new DemoProcess("expense", "报销审批"),

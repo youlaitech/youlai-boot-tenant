@@ -18,15 +18,9 @@ import java.util.List;
 @ConfigurationProperties(prefix = "tenant")
 public class TenantProperties {
 
-    /**
-     * 租户字段名
-     * 默认：tenant_id
-     */
+    // 租户字段名
     private String column = "tenant_id";
 
-    /**
-     * 忽略多租户过滤的表名列表
-     * 系统表、租户表等不需要租户隔离的表
-     */
+    // 忽略多租户过滤的表名列表
     private List<String> ignoreTables = new ArrayList<>();
 }

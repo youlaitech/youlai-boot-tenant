@@ -7,7 +7,6 @@ import org.springframework.stereotype.Component;
 
 /**
  * 域名解析租户适配器
- * <p>实现 {@link TenantDomainResolver}，转调租户服务的域名解析</p>
  *
  * @author Ray.Hao
  * @since 4.8.0

@@ -32,9 +32,6 @@ import java.util.List;
 
 /**
  * 租户管理控制器
- * <p>
- * 提供租户切换、查询等功能
- * </p>
  *
  * @author Ray.Hao
  * @since 3.0.0

@@ -8,16 +8,12 @@ package com.youlai.boot.common.constant;
  */
 public interface SystemConstants {
 
-    /**
-     * 根节点ID
-     */
+    // 根节点ID
     Long ROOT_NODE_ID = 0L;
 
     Long DEFAULT_TENANT_ID = 0L;
 
-    /**
-     * 平台租户ID，固定为 0，即默认租户
-     */
+    // 平台租户ID，固定为 0，即默认租户
     Long PLATFORM_TENANT_ID = DEFAULT_TENANT_ID;
 
     Long PLATFORM_MENU_ID = 1L;
@@ -28,19 +24,13 @@ public interface SystemConstants {
 
     String PLATFORM_ADMIN_ROLE_CODE = "ADMIN";
 
-    /**
-     * 租户切换权限标识
-     */
+    // 租户切换权限标识
     String TENANT_SWITCH_PERMISSION = "sys:tenant:switch";
 
-    /**
-     * 系统默认密码
-     */
+    // 系统默认密码
     String DEFAULT_PASSWORD = "123456";
 
-    /**
-     * 超级管理员角色编码
-     */
+    // 超级管理员角色编码
     String ROOT_ROLE_CODE = "ROOT";
 
 

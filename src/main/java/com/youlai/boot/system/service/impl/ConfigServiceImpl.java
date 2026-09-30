@@ -133,7 +133,6 @@ public class ConfigServiceImpl extends ServiceImpl<ConfigMapper, Config> impleme
 
     /**
      * 刷新系统配置缓存
-     * <p>显式忽略租户，兼容 @PostConstruct 初始化场景</p>
      *
      * @return 是否刷新成功
      */

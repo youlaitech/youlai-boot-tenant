@@ -10,8 +10,6 @@ import java.util.*;
 
 /**
  * 系统模块代码生成
- * <p>
- * 代码生成、MySQL表生成代码、自动代码生成
  *
  * @author Ray.Hao
  * @see <a href="https://baomidou.com/pages/981406">代码生成器配置新</a>

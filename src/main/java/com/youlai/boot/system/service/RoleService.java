@@ -38,8 +38,6 @@ public interface RoleService extends IService<Role> {
     /**
      * 角色编码下拉列表
      *
-     * <p>value 为角色编码（流程引擎候选组按编码匹配），与按 ID 取值的 {@link #listRoleOptions()} 区分</p>
-     *
      * @return 角色编码下拉列表
      */
     List<Option<String>> listRoleCodeOptions();
@@ -101,8 +99,6 @@ public interface RoleService extends IService<Role> {
 
     /**
      * 获取角色的数据权限列表
-     * <p>
-     * 用于多角色数据权限合并（并集策略），返回每个角色的数据权限范围
      *
      * @param roleCodes 角色编码集合
      * @return 数据权限列表

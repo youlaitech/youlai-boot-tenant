@@ -21,7 +21,7 @@ public class UserOnlineService {
 
     private final SseService sseService;
 
-    /** 在线用户信息：用户名 -> 用户在线信息 */
+    // 在线用户信息：用户名 -> 用户在线信息
     private final Map<String, UserOnlineInfo> onlineUsers = new ConcurrentHashMap<>();
 
     /**

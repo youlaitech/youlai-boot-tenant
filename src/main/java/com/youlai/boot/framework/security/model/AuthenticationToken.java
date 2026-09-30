@@ -16,24 +16,16 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class AuthenticationToken {
 
-    /**
-     * 访问令牌
-     */
+    // 访问令牌
     private String accessToken;
 
-    /**
-     * 刷新令牌
-     */
+    // 刷新令牌
     private String refreshToken;
 
-    /**
-     * 令牌类型
-     */
+    // 令牌类型
     private String tokenType;
 
-    /**
-     * 过期时间(秒)
-     */
+    // 过期时间(秒)
     private Integer expiresIn;
 
 }

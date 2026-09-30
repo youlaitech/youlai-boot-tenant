@@ -17,13 +17,9 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class TenantMenu {
 
-    /**
-     * 租户ID
-     */
+    // 租户ID
     private Long tenantId;
 
-    /**
-     * 菜单ID
-     */
+    // 菜单ID
     private Long menuId;
 }

@@ -2,7 +2,6 @@ package com.youlai.boot.framework.tenant;
 
 /**
  * 域名解析租户端口
- * <p>由 {@link com.youlai.boot.system.adapter.tenant.TenantDomainResolverAdapter} 实现</p>
  *
  * @author Ray.Hao
  * @since 4.8.0

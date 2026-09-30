@@ -17,34 +17,34 @@ public class App {
     @TableId(type = IdType.AUTO)
     private Long id;
 
-    /** 应用名称 */
+    // 应用名称
     private String appName;
 
-    /** 应用编码 */
+    // 应用编码
     private String appCode;
 
-    /** 平台(wechat-mp/wechat-oa/alipay-mp) */
+    // 平台(wechat-mp/wechat-oa/alipay-mp)
     private String platform;
 
-    /** 微信/支付宝分配的 AppId */
+    // 微信/支付宝分配的 AppId
     private String appId;
 
-    /** 应用密钥 */
+    // 应用密钥
     private String appSecret;
 
-    /** 商户号 */
+    // 商户号
     private String merchantId;
 
-    /** 商户密钥 */
+    // 商户密钥
     private String merchantKey;
 
-    /** 状态(1-启用 0-停用) */
+    // 状态(1-启用 0-停用)
     private Integer status;
 
-    /** 备注 */
+    // 备注
     private String remark;
 
-    /** 归属租户ID(0 表示平台级) */
+    // 归属租户ID(0 表示平台级)
     private Long tenantId;
 
     private Long createBy;
@@ -55,6 +55,6 @@ public class App {
 
     private LocalDateTime updateTime;
 
-    /** 逻辑删除(0-否 1-是) */
+    // 逻辑删除(0-否 1-是)
     private Integer isDeleted;
 }

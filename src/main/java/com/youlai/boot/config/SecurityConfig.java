@@ -36,9 +36,6 @@ import jakarta.servlet.DispatcherType;
 
 /**
  * Spring Security 配置类。
- * <p>
- * 安全规则（放行路径、CORS、Provider 装配、响应格式）因项目而异。
- * 多租户的 TenantContextFilter 作为 @Component 由 Spring 自动注册。
  *
  * @author Ray.Hao
  * @since 4.3.1
