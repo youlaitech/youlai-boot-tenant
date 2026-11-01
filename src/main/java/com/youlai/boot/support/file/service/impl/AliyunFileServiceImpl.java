@@ -23,7 +23,7 @@ import java.io.InputStream;
 import java.time.LocalDateTime;
 
 /**
- * 阿里云 OSS 文件存储服务。
+ * 阿里云 OSS 文件存储服务
  */
 @Component
 @ConditionalOnProperty(value = "storage.type", havingValue = "aliyun")
@@ -49,7 +49,7 @@ public class AliyunFileServiceImpl implements FileService {
     }
 
     /**
-     * 上传文件到阿里云 OSS，按日期分目录，返回 {@code https://bucket.endpoint/path} 格式的 URL。
+     * 上传文件到阿里云 OSS，按日期分目录，返回 {@code https://bucket.endpoint/path} 格式的 URL
      */
     @Override
     @SneakyThrows
@@ -74,7 +74,7 @@ public class AliyunFileServiceImpl implements FileService {
     }
 
     /**
-     * 从完整 URL 中提取文件名后调用 OSS 删除。
+     * 从完整 URL 中提取文件名后调用 OSS 删除
      *
      * @param filePath 文件完整 URL
      * @return 删除成功返回 true

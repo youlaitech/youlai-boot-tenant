@@ -6,3 +6,15 @@ spring:
   config:
     # 引入代码生成模块的配置（数据源、表前缀等），由 codegen.yml 提供
     import: classpath:codegen.yml
+  datasource:
+    type: com.alibaba.druid.pool.DruidDataSource
+  ai:
+    model:
+      # 未启用的模型类型默认关闭，环境配置按需开启
+      chat: none
+      embedding: none
+      image: none
+      moderation: none
+      audio:
+        speech: none
+        transcription: none

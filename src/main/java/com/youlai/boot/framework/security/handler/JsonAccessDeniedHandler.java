@@ -9,7 +9,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 /**
- * 无权限访问处理器。
+ * 无权限访问处理器
  *
  * @author Ray.Hao
  * @since 2.0.0

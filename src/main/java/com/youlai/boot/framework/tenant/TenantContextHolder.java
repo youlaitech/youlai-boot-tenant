@@ -1,7 +1,7 @@
 package com.youlai.boot.framework.tenant;
 
 /**
- * 多租户上下文持有器。
+ * 多租户上下文持有器
  *
  * @author Ray.Hao
  * @since 3.0.0

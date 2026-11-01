@@ -10,11 +10,11 @@ import com.youlai.boot.common.constant.RedisConstants;
 import com.youlai.boot.framework.security.model.AuthenticationToken;
 import com.youlai.boot.framework.security.model.SecurityUserDetails;
 import com.youlai.boot.framework.security.token.TokenManager;
+import com.youlai.boot.auth.wxma.config.WxMaProperties;
 import com.youlai.boot.auth.wxma.exception.MobileNotBoundException;
 import com.youlai.boot.auth.wxma.token.WxMaAuthenticationToken;
-import com.youlai.boot.common.enums.SocialPlatformEnum;
 import com.youlai.boot.system.model.entity.User;
-import com.youlai.boot.system.service.UserSocialService;
+import com.youlai.boot.system.service.UserIdentityService;
 import com.youlai.boot.system.service.UserService;
 import com.youlai.boot.system.service.UserRoleService;
 import lombok.RequiredArgsConstructor;
@@ -27,6 +27,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.concurrent.TimeUnit;
 import java.time.LocalDateTime;
 import java.util.Collections;
 
@@ -45,9 +46,10 @@ public class WxMaAuthService {
     private final AuthenticationManager authenticationManager;
     private final TokenManager tokenManager;
     private final UserService userService;
-    private final UserSocialService userSocialService;
+    private final UserIdentityService userIdentityService;
     private final UserRoleService userRoleService;
     private final RedisTemplate<String, Object> redisTemplate;
+    private final WxMaProperties wxMaProperties;
 
     /**
      * 静默登录
@@ -124,12 +126,8 @@ public class WxMaAuthService {
         User user = findOrCreateUser(mobile);
 
         // 3. 绑定微信 openid
-        userSocialService.bindOrUpdate(
-                user.getId(),
-                SocialPlatformEnum.WECHAT_MINI,
-                openid,
-                null, null, null, null
-        );
+        userIdentityService.bindIdentity(user.getId(), wxMaProperties.getProvider(), openid);
+        userIdentityService.markLogin(wxMaProperties.getProvider(), openid);
 
         log.info("微信小程序绑定手机号成功：mobile={}, openid={}", mobile, openid);
 
@@ -205,19 +203,28 @@ public class WxMaAuthService {
      */
     private void bindWechatOpenid(User user, WxMaJscode2SessionResult session) {
         try {
-            userSocialService.bindOrUpdate(
-                    user.getId(),
-                    SocialPlatformEnum.WECHAT_MINI,
-                    session.getOpenid(),
-                    session.getUnionid(),
-                    user.getNickname(),
-                    user.getAvatar(),
-                    session.getSessionKey()
-            );
+            String provider = wxMaProperties.getProvider();
+            userIdentityService.bindIdentity(user.getId(), provider, session.getOpenid());
+            cacheSessionKey(session.getOpenid(), session.getSessionKey());
+            userIdentityService.markLogin(provider, session.getOpenid());
         } catch (Exception e) {
             // 绑定失败不影响登录
             log.warn("绑定微信 openid 失败，userId={}, openid={}", user.getId(), session.getOpenid(), e);
         }
+    }
+
+    /**
+     * 缓存微信会话密钥，用于解密手机号
+     */
+    private void cacheSessionKey(String openid, String sessionKey) {
+        if (StrUtil.isBlank(openid) || StrUtil.isBlank(sessionKey)) {
+            return;
+        }
+        redisTemplate.opsForValue().set(
+                StrUtil.format(RedisConstants.WxMa.SESSION_KEY, wxMaProperties.getProvider(), openid),
+                sessionKey,
+                RedisConstants.WxMa.SESSION_KEY_TTL_DAYS,
+                java.util.concurrent.TimeUnit.DAYS);
     }
 
     /**

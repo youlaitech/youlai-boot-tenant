@@ -23,7 +23,7 @@ public enum JavaTypeEnum {
     TINYINT("tinyint", "Integer", "number"),
     SMALLINT("smallint", "Integer", "number"),
     MEDIUMINT("mediumint", "Integer", "number"),
-    BIGINT("bigint", "Long", "number"),
+    BIGINT("bigint", "Long", "string"),
     FLOAT("float", "Float", "number"),
     DOUBLE("double", "Double", "number"),
     DECIMAL("decimal", "BigDecimal", "number"),

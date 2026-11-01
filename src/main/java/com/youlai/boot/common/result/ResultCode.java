@@ -68,6 +68,7 @@ public enum ResultCode implements IResultCode, Serializable {
 
     /** 二级宏观错误码：系统端具体错误（按号段细分：超时/限流/资源耗尽等） */
     SYSTEM_EXECUTION_TIMEOUT("B0100", "系统执行超时"),
+    REALTIME_DISABLED("B0102", "实时通信未启用"),
 
     /** 一级宏观错误码：第三方服务错误（外部依赖/中间件/数据库等引起，需检查依赖健康与配置） */
     THIRD_PARTY_SERVICE_ERROR("C0001", "调用第三方服务出错"),

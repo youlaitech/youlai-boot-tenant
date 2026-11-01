@@ -12,8 +12,9 @@ import com.youlai.boot.auth.password.filter.CaptchaValidationFilter;
 import com.youlai.boot.framework.security.handler.JsonAccessDeniedHandler;
 import com.youlai.boot.framework.security.handler.JsonAuthenticationEntryPoint;
 import com.youlai.boot.auth.sms.provider.SmsAuthenticationProvider;
+import com.youlai.boot.auth.wxma.config.WxMaProperties;
 import com.youlai.boot.auth.wxma.provider.WxMaAuthenticationProvider;
-import com.youlai.boot.system.service.UserSocialService;
+import com.youlai.boot.system.service.UserIdentityService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -35,7 +36,7 @@ import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import jakarta.servlet.DispatcherType;
 
 /**
- * Spring Security 配置类。
+ * Spring Security 配置类
  *
  * @author Ray.Hao
  * @since 4.3.1
@@ -97,10 +98,10 @@ public class SecurityConfig {
     @Bean
     public WxMaAuthenticationProvider wechatMiniAuthenticationProvider(
             WxMaService wxMaService,
-            UserAuthenticationPort userAuthenticationPort,
-            UserSocialService userSocialService
+            WxMaProperties wxMaProperties,
+            UserIdentityService userIdentityService
     ) {
-        return new WxMaAuthenticationProvider(wxMaService, userAuthenticationPort, userSocialService);
+        return new WxMaAuthenticationProvider(wxMaService, wxMaProperties, userIdentityService, redisTemplate);
     }
 
     @Bean

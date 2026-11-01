@@ -8,7 +8,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.youlai.boot.common.exception.BusinessException;
-import com.youlai.boot.support.sse.OnlineUserDTO;
+import com.youlai.boot.support.realtime.RealtimeService;
 import com.youlai.boot.framework.security.util.SecurityUtils;
 import com.youlai.boot.system.converter.NoticeConverter;
 import com.youlai.boot.system.enums.NoticePublishStatusEnum;
@@ -26,16 +26,16 @@ import com.youlai.boot.system.model.query.NoticeQuery;
 import com.youlai.boot.system.service.NoticeService;
 import com.youlai.boot.system.service.UserNoticeService;
 import com.youlai.boot.system.service.UserService;
-import com.youlai.boot.support.sse.SseService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.Arrays;
-import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.function.BiFunction;
 import java.util.stream.Collectors;
 
 /**
@@ -51,7 +51,7 @@ public class NoticeServiceImpl extends ServiceImpl<NoticeMapper, Notice> impleme
     private final NoticeConverter noticeConverter;
     private final UserNoticeService userNoticeService;
     private final UserService userService;
-    private final SseService sseService;
+    private final RealtimeService realtime;
 
     /**
      * 获取通知公告分页列表
@@ -208,24 +208,10 @@ public class NoticeServiceImpl extends ServiceImpl<NoticeMapper, Notice> impleme
                 userNoticeService.saveBatch(userNoticeList);
             }
 
-            Set<String> receivers = targetUserList.stream().map(User::getUsername).collect(Collectors.toSet());
-
-            // 获取在线用户名集合
-            Set<String> allOnlineUsers = sseService.getOnlineUsers().stream()
-                    .map(OnlineUserDTO::getUsername)
-                    .collect(Collectors.toSet());
-
-            // 找出在线用户的通知接收者
-            Set<String> onlineReceivers = new HashSet<>(CollectionUtil.intersection(receivers, allOnlineUsers));
-
-            NoticeVO noticeVo = new NoticeVO();
-            noticeVo.setId(id);
-            noticeVo.setTitle(notice.getTitle());
-            noticeVo.setType(notice.getType());
-            noticeVo.setPublishTime(notice.getPublishTime());
-
-            // 向在线接收者推送通知
-            onlineReceivers.forEach(receiver -> sseService.sendToUser(receiver, "notice", noticeVo));
+            // 只推变更提示，客户端收到后回源刷新列表
+            List<Long> recipients = targetUserList.stream().map(User::getId).toList();
+            realtime.sendBatches("notice.changed",
+                    Map.of("noticeId", id.toString(), "action", "published"), sliceRecipients(recipients));
         }
         return publishResult;
     }
@@ -255,25 +241,31 @@ public class NoticeServiceImpl extends ServiceImpl<NoticeMapper, Notice> impleme
         boolean revokeResult = this.updateById(notice);
 
         if (revokeResult) {
+            // 先取受众，删除后无法再定位收件人
+            List<Long> recipients = userNoticeService.list(new LambdaQueryWrapper<UserNotice>()
+                    .eq(UserNotice::getNoticeId, id)
+            ).stream().map(UserNotice::getUserId).toList();
+
             // 撤回通知公告的同时，需要删除通知公告对应的用户通知状态
             userNoticeService.remove(new LambdaQueryWrapper<UserNotice>()
                     .eq(UserNotice::getNoticeId, id)
             );
 
-            // 通知前端移除该通知
-            NoticeVO noticeVo = new NoticeVO();
-            noticeVo.setId(id);
-
-            // 获取所有在线用户
-            Set<String> allOnlineUsers = sseService.getOnlineUsers().stream()
-                    .map(OnlineUserDTO::getUsername)
-                    .collect(Collectors.toSet());
-
-            // 向所有在线用户推送撤回通知
-            allOnlineUsers.forEach(username ->
-                    sseService.sendToUser(username, "notice-revoke", noticeVo));
+            realtime.sendBatches("notice.changed",
+                    Map.of("noticeId", id.toString(), "action", "revoked"), sliceRecipients(recipients));
         }
         return revokeResult;
+    }
+
+    /**
+     * 按用户 ID 游标切分内存受众，供实时投递分批使用
+     */
+    private BiFunction<Long, Integer, List<Long>> sliceRecipients(List<Long> userIds) {
+        List<Long> sorted = userIds.stream().distinct().sorted().toList();
+        return (afterUserId, limit) -> sorted.stream()
+                .filter(userId -> userId > afterUserId)
+                .limit(limit)
+                .toList();
     }
 
     /**

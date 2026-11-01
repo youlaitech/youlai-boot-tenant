@@ -3,7 +3,7 @@ package com.youlai.boot.auth.wxma.exception;
 import org.springframework.security.core.AuthenticationException;
 
 /**
- * 微信小程序登录时手机号未绑定异常。
+ * 微信小程序登录时手机号未绑定异常
  *
  * @author Ray.Hao
  * @since 3.1.0

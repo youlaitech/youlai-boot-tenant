@@ -231,7 +231,7 @@ INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_n
 INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (20906, 209, '0,2,209', '通知撤回', 'B', NULL, '', NULL, 'sys:notice:revoke', 1, 1, 6, '', NULL, now(), now(), NULL);
 -- 代码生成
 INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (301, 3, '0,3', '代码生成', 'M', 'Codegen', 'index', 'codegen/index', NULL, 1, 1, 1, 'code', NULL, now(), now(), NULL);
--- 通用组件（401 基础 / 402 表单 / 403 表格）
+-- 通用组件（401 基础 / 402 表单 / 403 CRUD / 404 表格）
 INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (401, 4, '0,4', '基础组件', 'C', '', 'basic', 'Layout', NULL, NULL, 1, 1, 'el-icon-Brush', '', now(), now(), NULL);
 INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (40101, 401, '0,4,401', 'Icons', 'M', 'IconDemo', 'icon-demo', 'demo/component/icons', NULL, 1, 1, 1, 'el-icon-Notification', '', now(), now(), NULL);
 INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (40102, 401, '0,4,401', '拖拽组件', 'M', 'Drag', 'drag', 'demo/component/drag', NULL, NULL, 1, 2, '', '', now(), now(), NULL);
@@ -243,11 +243,13 @@ INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_n
 INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (40203, 402, '0,4,402', '图标选择器', 'M', 'DemoIconSelect', 'icon-select', 'demo/component/icon-select', NULL, 1, 1, 3, '', '', now(), now(), NULL);
 INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (40204, 402, '0,4,402', '字典组件', 'M', 'DictDemo', 'dict-demo', 'demo/component/dictionary', NULL, 1, 1, 4, '', '', now(), now(), NULL);
 INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (40205, 402, '0,4,402', '列表选择器', 'M', 'TableSelect', 'table-select', 'demo/component/table-select/index', NULL, 1, 1, 5, '', '', now(), now(), NULL);
-INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (403, 4, '0,4', '表格组件', 'C', '', 'table', 'Layout', NULL, NULL, 1, 3, 'el-icon-Grid', '', now(), now(), NULL);
-INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (40301, 403, '0,4,403', '增删改查', 'M', 'Crud', 'crud', 'demo/table/crud/index', NULL, 1, 1, 1, '', '', now(), now(), NULL);
-INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (40302, 403, '0,4,403', 'CRUD单文件', 'M', 'CrudSingle', 'crud-single', 'demo/table/crud-single', NULL, 1, 1, 2, 'el-icon-Reading', '', now(), now(), NULL);
-INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (40303, 403, '0,4,403', 'VxeTable', 'M', 'VxeTable', 'vxe-table', 'demo/table/vxe-table/index', NULL, 1, 1, 3, 'el-icon-MagicStick', '', now(), now(), NULL);
-INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (40304, 403, '0,4,403', '自适应表格操作列', 'M', 'AutoOperationColumn', 'operation-column', 'demo/table/auto-operation-column', NULL, 1, 1, 4, '', '', now(), now(), NULL);
+
+-- CRUD 组件（完整业务页面，物理目录 views/demo/crud 与之对应）
+INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (403, 4, '0,4', 'CRUD 示例', 'M', 'CrudDemo', 'crud', 'demo/crud/index', NULL, 1, 1, 3, 'el-icon-Document', '', now(), now(), NULL);
+
+INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (404, 4, '0,4', '表格组件', 'C', '', 'table', 'Layout', NULL, NULL, 1, 4, 'el-icon-Grid', '', now(), now(), NULL);
+INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (40401, 404, '0,4,404', 'VxeTable', 'M', 'VxeTable', 'vxe-table', 'demo/table/vxe-table/index', NULL, 1, 1, 1, 'el-icon-MagicStick', '', now(), now(), NULL);
+INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (40402, 404, '0,4,404', '自适应表格操作列', 'M', 'AutoOperationColumn', 'operation-column', 'demo/table/auto-operation-column', NULL, 1, 1, 2, '', '', now(), now(), NULL);
 -- 多级菜单
 INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (501, 5, '0,5', '一级菜单', 'C', '', 'level-one', 'Layout', NULL, NULL, 1, 1, '', NULL, now(), now(), NULL);
 INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (50101, 501, '0,5,501', '二级菜单', 'C', '', 'level-two', 'Layout', NULL, NULL, 1, 1, '', NULL, now(), now(), NULL);
@@ -434,9 +436,9 @@ INSERT INTO `sys_role_menu` VALUES (1, 209, 0), (1, 20901, 0), (1, 20902, 0), (1
 -- 代码生成
 INSERT INTO `sys_role_menu` VALUES (1, 301, 0);
 -- 组件封装
-INSERT INTO `sys_role_menu` VALUES (1, 40201, 0), (1, 40202, 0), (1, 40203, 0), (1, 40204, 0), (1, 40301, 0), (1, 40205, 0), (1, 40102, 0), (1, 40103, 0), (1, 40304, 0);
+INSERT INTO `sys_role_menu` VALUES (1, 40201, 0), (1, 40202, 0), (1, 40203, 0), (1, 40204, 0), (1, 40205, 0), (1, 40102, 0), (1, 40103, 0), (1, 40402, 0);
 -- 功能演示 / 多级菜单
-INSERT INTO `sys_role_menu` VALUES (1, 40101, 0), (1, 40104, 0), (1, 40303, 0), (1, 40302, 0), (1, 501, 0), (1, 50101, 0), (1, 5010101, 0), (1, 5010102, 0);
+INSERT INTO `sys_role_menu` VALUES (1, 40101, 0), (1, 40104, 0), (1, 40401, 0), (1, 501, 0), (1, 50101, 0), (1, 5010101, 0), (1, 5010102, 0);
 -- 路由示例
 INSERT INTO `sys_role_menu` VALUES (1, 601, 0), (1, 602, 0), (1, 603, 0), (1, 604, 0), (1, 605, 0);
 -- 应用管理（平台级）
@@ -462,9 +464,9 @@ INSERT INTO `sys_role_menu` VALUES (2, 209, 0), (2, 20901, 0), (2, 20902, 0), (2
 -- 代码生成
 INSERT INTO `sys_role_menu` VALUES (2, 301, 0);
 -- 组件封装
-INSERT INTO `sys_role_menu` VALUES (2, 40201, 0), (2, 40202, 0), (2, 40203, 0), (2, 40204, 0), (2, 40301, 0), (2, 40205, 0), (2, 40102, 0), (2, 40103, 0), (2, 40304, 0);
+INSERT INTO `sys_role_menu` VALUES (2, 40201, 0), (2, 40202, 0), (2, 40203, 0), (2, 40204, 0), (2, 40205, 0), (2, 40102, 0), (2, 40103, 0), (2, 40402, 0);
 -- 功能演示 / 多级菜单
-INSERT INTO `sys_role_menu` VALUES (2, 40101, 0), (2, 40104, 0), (2, 40303, 0), (2, 40302, 0), (2, 501, 0), (2, 50101, 0), (2, 5010101, 0), (2, 5010102, 0);
+INSERT INTO `sys_role_menu` VALUES (2, 40101, 0), (2, 40104, 0), (2, 40401, 0), (2, 501, 0), (2, 50101, 0), (2, 5010101, 0), (2, 5010102, 0);
 -- 路由示例
 INSERT INTO `sys_role_menu` VALUES (2, 601, 0), (2, 602, 0), (2, 603, 0), (2, 604, 0), (2, 605, 0);
 -- 应用管理（平台级）
@@ -495,9 +497,9 @@ INSERT INTO `sys_role_menu` VALUES (13, 209, 1), (13, 20901, 1), (13, 20902, 1),
 -- 代码生成
 INSERT INTO `sys_role_menu` VALUES (13, 301, 1);
 -- 组件封装
-INSERT INTO `sys_role_menu` VALUES (13, 40201, 1), (13, 40202, 1), (13, 40203, 1), (13, 40204, 1), (13, 40301, 1), (13, 40205, 1), (13, 40102, 1), (13, 40103, 1), (13, 40304, 1);
+INSERT INTO `sys_role_menu` VALUES (13, 40201, 1), (13, 40202, 1), (13, 40203, 1), (13, 40204, 1), (13, 40205, 1), (13, 40102, 1), (13, 40103, 1), (13, 40402, 1);
 -- 功能演示 / 多级菜单
-INSERT INTO `sys_role_menu` VALUES (13, 40101, 1), (13, 40104, 1), (13, 40303, 1), (13, 40302, 1), (13, 501, 1), (13, 50101, 1), (13, 5010101, 1), (13, 5010102, 1);
+INSERT INTO `sys_role_menu` VALUES (13, 40101, 1), (13, 40104, 1), (13, 40401, 1), (13, 501, 1), (13, 403, 1), (13, 50101, 1), (13, 5010101, 1), (13, 5010102, 1);
 -- 路由示例
 INSERT INTO `sys_role_menu` VALUES (13, 601, 1), (13, 602, 1), (13, 603, 1), (13, 604, 1), (13, 605, 1);
 
@@ -507,8 +509,8 @@ INSERT INTO `sys_role_menu` (role_id, menu_id, tenant_id)
 
 -- 演示普通用户（role_id=14）- 仅查看权限
 INSERT INTO `sys_role_menu` VALUES (14, 2, 1), (14, 201, 1), (14, 20101, 1), (14, 202, 1), (14, 20201, 1), (14, 204, 1), (14, 20401, 1), (14, 205, 1), (14, 20501, 1), (14, 207, 1), (14, 209, 1), (14, 20901, 1);
-INSERT INTO `sys_role_menu` VALUES (1, 20701, 0), (1, 401, 0), (1, 402, 0), (1, 403, 0);
-INSERT INTO `sys_role_menu` VALUES (2, 20701, 0), (2, 401, 0), (2, 402, 0), (2, 403, 0);
+INSERT INTO `sys_role_menu` VALUES (1, 20701, 0), (1, 401, 0), (1, 402, 0), (1, 403, 0), (1, 404, 0);
+INSERT INTO `sys_role_menu` VALUES (2, 20701, 0), (2, 401, 0), (2, 402, 0), (2, 403, 0), (2, 404, 0);
 -- ----------------------------
 -- 表结构：sys_user
 -- ----------------------------
@@ -581,63 +583,6 @@ INSERT INTO `sys_user_role` VALUES (4, 13, 1);
 INSERT INTO `sys_user_role` VALUES (4, 15, 1);
 INSERT INTO `sys_user_role` VALUES (5, 14, 1);
 
-
--- ----------------------------
--- 表结构：sys_user_social
--- ----------------------------
--- 用户第三方账号绑定表（扫码登录、微信小程序登录）
--- 唯一键含 tenant_id：openid 只在单个微信应用内唯一
-DROP TABLE IF EXISTS `sys_user_social`;
-CREATE TABLE `sys_user_social`  (
-                                    `id` bigint NOT NULL AUTO_INCREMENT COMMENT '主键ID',
-                                    `tenant_id` bigint DEFAULT 0 COMMENT '租户ID',
-                                    `user_id` bigint NOT NULL COMMENT '用户ID',
-                                    `platform` varchar(20) NOT NULL COMMENT '平台类型(WECHAT_MINI/WECHAT_MP/ALIPAY/QQ/APPLE)',
-                                    `openid` varchar(64) NOT NULL COMMENT '平台openid',
-                                    `unionid` varchar(64) DEFAULT NULL COMMENT '微信unionid',
-                                    `nickname` varchar(64) DEFAULT NULL COMMENT '第三方昵称',
-                                    `avatar` varchar(255) DEFAULT NULL COMMENT '第三方头像URL',
-                                    `session_key` varchar(128) DEFAULT NULL COMMENT '微信session_key',
-                                    `verified` tinyint(1) DEFAULT 1 COMMENT '是否已验证(1-已验证 0-未验证)',
-                                    `create_time` datetime DEFAULT NULL COMMENT '绑定时间',
-                                    `update_time` datetime DEFAULT NULL COMMENT '更新时间',
-                                    PRIMARY KEY (`id`) USING BTREE,
-                                    UNIQUE KEY `uk_tenant_platform_openid` (`tenant_id`, `platform`, `openid`),
-                                    KEY `idx_user_id` (`user_id`),
-                                    KEY `idx_unionid` (`unionid`)
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COMMENT = '用户第三方账号绑定表';
-
-
--- ----------------------------
--- 表结构：sys_log
--- ----------------------------
-DROP TABLE IF EXISTS `sys_log`;
-CREATE TABLE `sys_log` (
-    `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '主键',
-    `tenant_id` BIGINT DEFAULT 0 COMMENT '租户ID',
-    `module` TINYINT NOT NULL COMMENT '模块，数字枚举，参考 LogModule 枚举',
-    `action_type` TINYINT NOT NULL COMMENT '操作类型，数字枚举，参考 ActionType 枚举',
-    `title` VARCHAR(100) NOT NULL COMMENT '前端显示标题',
-    `content` VARCHAR(500) COMMENT '自定义日志内容',
-    `operator_id` BIGINT COMMENT '操作人ID',
-    `operator_name` VARCHAR(50) COMMENT '操作人名称',
-    `request_uri` VARCHAR(255) COMMENT '请求路径',
-    `request_method` VARCHAR(10) COMMENT '请求方法',
-    `ip` VARCHAR(45) COMMENT 'IP地址',
-    `province` VARCHAR(100) COMMENT '省份',
-    `city` VARCHAR(100) COMMENT '城市',
-    `device` VARCHAR(100) COMMENT '设备',
-    `os` VARCHAR(100) COMMENT '操作系统',
-    `browser` VARCHAR(100) COMMENT '浏览器',
-    `status` TINYINT DEFAULT 1 COMMENT '0失败 1成功',
-    `error_msg` VARCHAR(1000) COMMENT '错误信息',
-    `execution_time` INT COMMENT '执行时间(ms)',
-    `create_time` DATETIME COMMENT '操作时间',
-    PRIMARY KEY (`id`) USING BTREE,
-    KEY `idx_tenant_module_action` (`tenant_id`, `module`, `action_type`, `create_time`),
-    KEY `idx_tenant_operator` (`tenant_id`, `operator_id`, `create_time`),
-    KEY `idx_time` (`create_time`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='系统操作日志表';
 
 -- ----------------------------
 -- 表结构：gen_table
@@ -761,7 +706,8 @@ CREATE TABLE `sys_user_notice` (
                                    `update_time` datetime COMMENT '更新时间',
                                    `is_deleted` tinyint DEFAULT '0' COMMENT '逻辑删除(0: 未删除, 1: 已删除)',
                                    PRIMARY KEY (`id`) USING BTREE,
-                                   KEY `idx_tenant_id` (`tenant_id`)
+                                   KEY `idx_tenant_id` (`tenant_id`),
+                                   KEY `idx_notice_user_deleted` (`notice_id`, `user_id`, `is_deleted`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户通知公告关联表';
 
 INSERT INTO `sys_user_notice` VALUES (1, 1, 2, 0, 1, NULL, now(), now(), 0);
@@ -852,4 +798,21 @@ CREATE TABLE `sys_app`  (
 
 SET FOREIGN_KEY_CHECKS = 1;
 
-
+-- ----------------------------
+-- 表结构：sys_user_identity
+-- ----------------------------
+DROP TABLE IF EXISTS `sys_user_identity`;
+CREATE TABLE `sys_user_identity` (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '关联记录ID',
+  `user_id` bigint NOT NULL COMMENT '本地用户ID，角色与数据权限归属此用户',
+  `provider` varchar(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL COMMENT '具体认证源标识，如oidc-main、wechat-mini-main、github',
+  `provider_account_id` varchar(255) COLLATE utf8mb4_0900_bin NOT NULL COMMENT '来源方账号ID：OIDC sub、微信OpenID或平台用户ID',
+  `display_name` varchar(128) DEFAULT NULL COMMENT '外部账号展示名，不参与身份匹配',
+  `avatar_url` varchar(512) DEFAULT NULL COMMENT '外部账号头像，不覆盖本地资料',
+  `last_login_time` datetime DEFAULT NULL COMMENT '最近一次通过该外部账号登录的时间',
+  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '关联创建时间',
+  `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_provider_account` (`provider`, `provider_account_id`),
+  UNIQUE KEY `uk_user_provider` (`user_id`, `provider`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='本地用户与外部账号的关联';

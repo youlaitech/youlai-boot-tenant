@@ -29,7 +29,7 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 
 /**
- * 图形验证码校验过滤器。
+ * 图形验证码校验过滤器
  */
 public class CaptchaValidationFilter extends OncePerRequestFilter {
 

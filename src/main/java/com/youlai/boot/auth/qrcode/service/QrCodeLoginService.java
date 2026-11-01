@@ -13,7 +13,7 @@ import com.youlai.boot.framework.security.model.AuthenticationToken;
 import com.youlai.boot.framework.security.model.SecurityUser;
 import com.youlai.boot.framework.security.model.SecurityUserDetails;
 import com.youlai.boot.framework.security.token.TokenManager;
-import com.youlai.boot.system.service.UserSocialService;
+import com.youlai.boot.system.service.UserIdentityService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -46,7 +46,7 @@ public class QrCodeLoginService {
 
     private final RedisTemplate<String, Object> redisTemplate;
     private final TokenManager tokenManager;
-    private final UserSocialService userSocialService;
+    private final UserIdentityService userIdentityService;
 
     /**
      * 生成扫码票据，写入 Redis 后返回 ticket 和有效期
@@ -126,7 +126,7 @@ public class QrCodeLoginService {
     public AuthenticationToken login(String ticket) {
         QrCodeLoginContext ctx = loadOrThrow(ticket);
         requireStatus(ctx, QrCodeLoginStatusEnum.CONFIRMED);
-        SecurityUser securityUser = userSocialService.getAuthInfoByUserId(ctx.getUserId());
+        SecurityUser securityUser = userIdentityService.getAuthInfoByUserId(ctx.getUserId());
         if (securityUser == null) {
             throw new TokenInvalidException(ResultCode.ACCOUNT_NOT_FOUND);
         }
@@ -185,7 +185,7 @@ public class QrCodeLoginService {
      * 扫码时把当前 APP 用户的昵称、头像写进上下文，供 PC 端 status 展示
      */
     private void fillUserInfo(QrCodeLoginContext ctx, Long userId) {
-        SecurityUser info = userSocialService.getAuthInfoByUserId(userId);
+        SecurityUser info = userIdentityService.getAuthInfoByUserId(userId);
         if (info == null) {
             throw new TokenInvalidException(ResultCode.ACCOUNT_NOT_FOUND);
         }

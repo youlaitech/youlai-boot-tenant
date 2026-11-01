@@ -39,7 +39,7 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 
 /**
- * S3 协议文件存储实现（当前部署为 RustFS）。
+ * S3 协议文件存储实现（当前部署为 RustFS）
  *
  * @author youlai.tech
  */
@@ -89,7 +89,7 @@ public class S3FileServiceImpl implements FileService {
     }
 
     /**
-     * 上传文件到 S3（RustFS），按日期分目录，自动创建存储桶，返回文件访问 URL。
+     * 上传文件到 S3（RustFS），按日期分目录，自动创建存储桶，返回文件访问 URL
      */
     @Override
     @SneakyThrows
@@ -128,8 +128,8 @@ public class S3FileServiceImpl implements FileService {
     }
 
     /**
-     * 生成预签名 GET URL 并去掉 query 参数，路径直达对象。
-     * 依赖桶已开匿名只读（详见 createBucketIfAbsent 的策略），签名参数在 URL 中无实际作用。
+     * 生成预签名 GET URL 并去掉 query 参数，路径直达对象
+     * 依赖桶已开匿名只读（详见 createBucketIfAbsent 的策略），签名参数在 URL 中无实际作用
      */
     private String presignedUrl(String dateFolder, String fileName) {
         GetObjectRequest getObjectRequest = GetObjectRequest.builder()
@@ -145,7 +145,7 @@ public class S3FileServiceImpl implements FileService {
     }
 
     /**
-     * 删除文件。
+     * 删除文件
      *
      * @param filePath 文件完整 URL
      * @return 删除成功返回 true
@@ -181,7 +181,7 @@ public class S3FileServiceImpl implements FileService {
     }
 
     /**
-     * 存储桶不存在时自动创建，并设置为公开只读策略。
+     * 存储桶不存在时自动创建，并设置为公开只读策略
      */
     @SneakyThrows
     private void createBucketIfAbsent(String bucket) {

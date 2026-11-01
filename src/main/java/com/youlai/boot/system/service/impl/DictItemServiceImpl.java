@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.youlai.boot.system.converter.DictItemConverter;
+import com.youlai.boot.system.event.DictChangedEvent;
 import com.youlai.boot.system.mapper.DictItemMapper;
 import com.youlai.boot.system.model.entity.DictItem;
 import com.youlai.boot.system.model.form.DictItemForm;
@@ -13,6 +14,7 @@ import com.youlai.boot.system.model.vo.DictItemOptionVO;
 import com.youlai.boot.system.model.vo.DictItemPageVO;
 import com.youlai.boot.system.service.DictItemService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import java.util.Arrays;
@@ -29,6 +31,7 @@ import java.util.List;
 public class DictItemServiceImpl extends ServiceImpl<DictItemMapper, DictItem> implements DictItemService {
 
     private final DictItemConverter dictItemConverter;
+    private final ApplicationEventPublisher events;
 
     /**
      * 获取字典项分页列表
@@ -90,7 +93,11 @@ public class DictItemServiceImpl extends ServiceImpl<DictItemMapper, DictItem> i
     public boolean saveDictItem(DictItemForm formData) {
         validateValueUnique(formData.getDictCode(), formData.getValue(), null);
         DictItem entity = dictItemConverter.toEntity(formData);
-        return this.save(entity);
+        boolean saved = this.save(entity);
+        if (saved) {
+            events.publishEvent(new DictChangedEvent(entity.getDictCode()));
+        }
+        return saved;
     }
 
     /**
@@ -103,7 +110,11 @@ public class DictItemServiceImpl extends ServiceImpl<DictItemMapper, DictItem> i
     public boolean updateDictItem(DictItemForm formData) {
         validateValueUnique(formData.getDictCode(), formData.getValue(), formData.getId());
         DictItem entity = dictItemConverter.toEntity(formData);
-        return this.updateById(entity);
+        boolean updated = this.updateById(entity);
+        if (updated) {
+            events.publishEvent(new DictChangedEvent(entity.getDictCode()));
+        }
+        return updated;
     }
 
     /**
@@ -116,7 +127,10 @@ public class DictItemServiceImpl extends ServiceImpl<DictItemMapper, DictItem> i
         List<Long> idList = Arrays.stream(ids.split(","))
           .map(Long::parseLong)
           .toList();
+        List<String> codes = this.listByIds(idList).stream()
+                .map(DictItem::getDictCode).distinct().toList();
         this.removeByIds(idList);
+        codes.forEach(code -> events.publishEvent(new DictChangedEvent(code)));
     }
 
     /**

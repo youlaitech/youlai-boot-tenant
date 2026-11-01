@@ -45,6 +45,14 @@ public interface RedisConstants {
     }
 
     /**
+     * 微信小程序模块
+     */
+    interface WxMa {
+        String SESSION_KEY = "auth:wxma:session_key:{}:{}";
+        long SESSION_KEY_TTL_DAYS = 3;
+    }
+
+    /**
      * 验证码模块
      */
     interface Captcha {

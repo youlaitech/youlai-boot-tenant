@@ -3,7 +3,6 @@ server:
 
 spring:
   datasource:
-    type: com.alibaba.druid.pool.DruidDataSource
     # === MySQL 数据源（默认启用） ===
     url: jdbc:mysql://www.youlai.tech:3306/youlai_admin_tenant?zeroDateTimeBehavior=convertToNull&useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&autoReconnect=true&allowMultiQueries=true
     username: youlai
@@ -58,16 +57,6 @@ spring:
     from: youlaitech@163.com
   # AI 对话（本环境无默认密钥，默认关闭；演示环境配置见 application-youlai.yml）
   ai:
-    # 装配开关：none 关闭，openai 启用
-    model:
-      chat: none
-      embedding: none
-      image: none
-      moderation: none
-      audio:
-        speech: none
-        transcription: none
-    # 启用后在此填写模型凭据与名称
     openai:
       # 厂商接口地址（OpenAI 兼容根地址）
       base-url: https://dashscope.aliyuncs.com/compatible-mode/v1
@@ -118,13 +107,12 @@ rate-limit:
 # 安全配置
 security:
   token:
-    type: jwt # 令牌策略 [jwt|redis-token]
-    access-token-time-to-live: 7200 # 访问令牌 有效期(单位：秒)，默认 2 小时，-1 表示永不过期
-    refresh-token-time-to-live: 604800 # 刷新令牌有效期(单位：秒)，默认 7 天，-1 表示永不过期
+    type: jwt # 令牌策略：jwt / redis-token
+    access-token-time-to-live: 2h # 访问令牌有效期
+    refresh-token-time-to-live: 7d # 登录会话最长有效期，刷新不延长
     jwt:
       secret-key: SecretKey012345678901234567890123456789012345678901234567890123456789 # JWT密钥(HS256算法至少32字符)
-    redis-token:
-      allow-multi-login: true # 是否允许多设备登录
+    allow-multi-login: true # 是否允许多设备登录
   # 匿名放行路径，仅跳过认证与授权判断，仍走过滤器链（保留安全响应头）
   permit-all-urls:
     - /api/v1/auth/login # 登录接口(账号密码登录、手机验证码登录和微信登录)
@@ -136,6 +124,7 @@ security:
     - /api/v1/auth/qr-code/status   # 扫码登录-查询状态
     - /api/v1/auth/qr-code/login    # 扫码登录-换取会话令牌
     - /api/v1/health # 健康检查接口(供探针)
+    - /api/v1/realtime/ws # 实时连接握手，票据在拦截器校验
     - /api/v1/forms/public/** # 公开表单接口(匿名渲染/提交，Service 校验 is_public 总闸 + IP 限流)
     - ${springdoc.swagger-ui.path} # Swagger UI 路径
     - /doc.html
@@ -295,18 +284,12 @@ tenant:
     - gen_table_column # 代码生成字段表（平台共用）
     # Flowable 引擎表(act_*/flw_*)由 TenantAccessHandler 按前缀排除（列名 TENANT_ID_，注入条件会破坏引擎 SQL）
 
-# 工作流（业务开关；flowable.process.enabled 跟随此开关，见 application.yml）
-workflow:
-  enabled: false
-  demo:
-    # 演示流程自动部署开关
-    enabled: false
 
 # 工作流引擎
 flowable:
-  # 流程引擎跟随业务开关 workflow.enabled
+  # 总开关，同时控制业务组件和引擎
   process:
-    enabled: ${workflow.enabled:false}
+    enabled: false
   # 用户与角色走系统自有体系（sys_user/sys_role），不启用 Flowable IDM 与事件注册表
   idm:
     enabled: false

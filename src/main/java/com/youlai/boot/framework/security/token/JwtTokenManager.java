@@ -65,8 +65,8 @@ public class JwtTokenManager implements TokenManager {
      */
     @Override
     public AuthenticationToken generateToken(Authentication authentication) {
-        int accessTokenTimeToLive = securityProperties.getToken().getAccessTokenTimeToLive();
-        int refreshTokenTimeToLive = securityProperties.getToken().getRefreshTokenTimeToLive();
+        int accessTokenTimeToLive = (int) securityProperties.getToken().getAccessTokenTimeToLive().toSeconds();
+        int refreshTokenTimeToLive = (int) securityProperties.getToken().getRefreshTokenTimeToLive().toSeconds();
 
         String accessToken = generateToken(authentication, accessTokenTimeToLive);
         String refreshToken = generateToken(authentication, refreshTokenTimeToLive, true);
@@ -247,7 +247,7 @@ public class JwtTokenManager implements TokenManager {
             throw new BusinessException(ResultCode.REFRESH_TOKEN_INVALID);
         }
         Authentication authentication = parseToken(refreshToken);
-        int accessTokenExpiration = securityProperties.getToken().getAccessTokenTimeToLive();
+        int accessTokenExpiration = (int) securityProperties.getToken().getAccessTokenTimeToLive().toSeconds();
         String newAccessToken = generateToken(authentication, accessTokenExpiration);
         return AuthenticationToken.builder()
                 .accessToken(newAccessToken)

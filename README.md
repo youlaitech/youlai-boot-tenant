@@ -168,6 +168,45 @@ youlai-boot-tenant/
 | [youlai-nest (multi-tenant)](https://gitee.com/youlaiorg/youlai-nest/tree/multi-tenant) | youlai-nest | 多租户 SaaS，租户隔离与租户配置 | ✅️ |
 | [youlai-boot (spring-boot-3)](https://gitee.com/youlaiorg/youlai-boot/tree/spring-boot-3) | youlai-boot | Spring Boot 3 兼容分支 | ❌️ |
 
+## 可选扩展
+
+以下功能默认关闭，需要时再开启。
+
+**AI 辅助**：在环境配置中填写密钥，并加上 `spring.ai.model.chat: openai`。
+
+```yaml
+spring:
+  ai:
+    model:
+      chat: openai
+    openai:
+      base-url: https://dashscope.aliyuncs.com/compatible-mode/v1
+      api-key: ""
+      chat:
+        options:
+          model: qwen3.7-flash
+```
+
+**工作流**：先执行扩展脚本导入菜单、演示角色与发起表单，再在环境配置中打开开关。
+
+```bash
+sql/extensions/workflow.sql
+```
+
+```yaml
+flowable:
+  process:
+    enabled: true   # 唯一开关，同时控制业务模块和引擎
+  idm:
+    enabled: false
+  eventregistry:
+    enabled: false
+```
+
+开发环境启动时自动建表，生产需先建表；演示流程在「流程模型」页点「重置工作流数据」后生成。
+
+**多租户**：先导入 `sql/youlai_admin_tenant.sql`，租户解析与数据隔离由 `tenant` 配置段控制。
+
 ## 技术合作
 
 本项目采用 [Apache License 2.0](LICENSE) 开源，可免费商用。欢迎在 [Issue](https://gitee.com/youlaiorg/youlai-boot-tenant/issues) 提交问题或反馈，也欢迎提交 [Pull Request](https://gitee.com/youlaiorg/youlai-boot-tenant/pulls) 共建。

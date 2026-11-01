@@ -4,7 +4,7 @@ import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
- * 邮件配置类，用于接收和存储邮件相关的配置属性。
+ * 邮件配置类，用于接收和存储邮件相关的配置属性
  *
  * @author Ray
  * @since 2024/8/17
@@ -13,47 +13,47 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @Data
 public class MailProperties {
 
-    // 邮件服务器主机名或 IP 地址。
+    // 邮件服务器主机名或 IP 地址
     private String host;
 
-    // 邮件服务器端口号。
+    // 邮件服务器端口号
     private int port;
 
-    // 用于连接邮件服务器的用户名。
+    // 用于连接邮件服务器的用户名
     private String username;
 
-    // 用于连接邮件服务器的密码。
+    // 用于连接邮件服务器的密码
     private String password;
 
-    // 邮件发送者地址。
+    // 邮件发送者地址
     private String from;
 
-    // 邮件服务器的其他属性配置。
+    // 邮件服务器的其他属性配置
     private Properties properties = new Properties();
 
     /**
-     * 内部类，邮件服务器详细配置。
-     * 包含 SMTP 相关的配置选项。
+     * 内部类，邮件服务器详细配置
+     * 包含 SMTP 相关的配置选项
      */
     @Data
     public static class Properties {
 
-        // SMTP 配置选项类。
+        // SMTP 配置选项类
         private Smtp smtp = new Smtp();
 
         @Data
         public static class Smtp {
 
-            // 是否启用 SMTP 认证。
+            // 是否启用 SMTP 认证
             private boolean auth;
 
-            // STARTTLS 加密配置选项。
+            // STARTTLS 加密配置选项
             private StartTls starttls = new StartTls();
 
             @Data
             public static class StartTls {
 
-                // 是否启用 STARTTLS 加密。
+                // 是否启用 STARTTLS 加密
                 private boolean enable;
             }
         }

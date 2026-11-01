@@ -291,6 +291,45 @@ youlai-boot-tenant/
 
 
 
+## Optional Extensions
+
+These are off by default.
+
+**AI**: fill the key in the active profile and add `spring.ai.model.chat: openai`.
+
+```yaml
+spring:
+  ai:
+    model:
+      chat: openai
+    openai:
+      base-url: https://dashscope.aliyuncs.com/compatible-mode/v1
+      api-key: ""
+      chat:
+        options:
+          model: qwen3.7-flash
+```
+
+**Workflow**: run the extension script to import menus, demo roles and forms, then enable the switch in the active profile.
+
+```bash
+sql/extensions/workflow.sql
+```
+
+```yaml
+flowable:
+  process:
+    enabled: true   # single switch for the module and the engine
+  idm:
+    enabled: false
+  eventregistry:
+    enabled: false
+```
+
+Development creates engine tables on startup; production needs them created first. Demo processes come from the reset action on the process model page.
+
+**Multi-tenant**: import `sql/youlai_admin_tenant.sql` first; `tenant` settings control resolution and data isolation.
+
 ## Documentation
 
 

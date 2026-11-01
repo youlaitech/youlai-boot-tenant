@@ -16,7 +16,7 @@ import org.springframework.stereotype.Service;
 import java.io.File;
 
 /**
- * SMTP 邮件服务。
+ * SMTP 邮件服务
  *
  * @author Ray.Hao
  * @since 3.1.0
@@ -32,7 +32,7 @@ public class SmtpEmailServiceImpl implements EmailService {
     private final MailProperties mailProperties;
 
     /**
-     * 发送纯文本邮件，发件人取自 {@code mail.from} 配置。
+     * 发送纯文本邮件，发件人取自 {@code mail.from} 配置
      */
     @Override
     public void send(String to, String subject, String text) {
@@ -49,7 +49,7 @@ public class SmtpEmailServiceImpl implements EmailService {
     }
 
     /**
-     * 发送带附件的 HTML 邮件。
+     * 发送带附件的 HTML 邮件
      */
     @Override
     public void sendWithAttachment(String to, String subject, String text, String filePath) {

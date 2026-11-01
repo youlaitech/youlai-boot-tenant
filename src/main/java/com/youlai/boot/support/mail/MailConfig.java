@@ -23,7 +23,7 @@ public class MailConfig {
     }
 
     /**
-     * 创建并配置 JavaMailSender bean。
+     * 创建并配置 JavaMailSender bean
      *
      * @return 配置好的 JavaMailSender 实例
      */
