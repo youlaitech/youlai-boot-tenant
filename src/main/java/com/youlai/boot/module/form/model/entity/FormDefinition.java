@@ -51,11 +51,9 @@ public class FormDefinition extends BaseEntity {
     // 版本号，每次发布+1
     private Integer version;
 
-    // 创建人ID
     @TableField(fill = FieldFill.INSERT)
     private Long createBy;
 
-    // 更新人ID
     @TableField(fill = FieldFill.INSERT_UPDATE)
     private Long updateBy;
 

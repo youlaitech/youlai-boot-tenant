@@ -14,9 +14,8 @@ public enum ResultCode implements IResultCode, Serializable {
     
     /** 一级宏观错误码：用户端错误（由客户端输入/认证/权限/请求方式等引起，需客户端配合修正） */
     USER_ERROR("A0001", "用户端错误"),
-    
 
-    /** 二级宏观错误码：用户端具体错误（按号段细分：注册/登录/令牌/参数/防重等） */
+/** 二级宏观错误码：用户端具体错误（按号段细分：注册/登录/令牌/参数/防重等） */
 
     /** A01xx：用户注册错误 */
     USER_REGISTRATION_ERROR("A0100", "用户注册错误"),
@@ -68,6 +67,7 @@ public enum ResultCode implements IResultCode, Serializable {
 
     /** 二级宏观错误码：系统端具体错误（按号段细分：超时/限流/资源耗尽等） */
     SYSTEM_EXECUTION_TIMEOUT("B0100", "系统执行超时"),
+    AUTH_SERVICE_UNAVAILABLE("B0101", "认证服务暂不可用，请稍后重试"),
     REALTIME_DISABLED("B0102", "实时通信未启用"),
 
     /** 一级宏观错误码：第三方服务错误（外部依赖/中间件/数据库等引起，需检查依赖健康与配置） */
@@ -90,8 +90,7 @@ public enum ResultCode implements IResultCode, Serializable {
         this.msg = msg;
     }
 
-
-    @Override
+@Override
     public String getCode() {
         return code;
     }
@@ -109,8 +108,7 @@ public enum ResultCode implements IResultCode, Serializable {
                 '}';
     }
 
-
-    public static ResultCode getValue(String code) {
+public static ResultCode getValue(String code) {
         for (ResultCode value : values()) {
             if (value.getCode().equals(code)) {
                 return value;

@@ -15,7 +15,6 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class RoleMenu {
-    // 角色ID
     private Long roleId;
 
     // 菜单ID

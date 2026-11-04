@@ -7,7 +7,6 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-
 /**
  * 用户和角色关联表
  *
@@ -25,10 +24,8 @@ public class UserRole {
         this.roleId = roleId;
     }
 
-    // 用户ID
     private Long userId;
 
-    // 角色ID
     private Long roleId;
 
     // 租户ID（多租户模式）

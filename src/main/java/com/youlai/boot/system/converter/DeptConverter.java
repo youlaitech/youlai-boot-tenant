@@ -1,8 +1,8 @@
 package com.youlai.boot.system.converter;
 
 import com.youlai.boot.system.model.entity.Dept;
-import com.youlai.boot.system.model.vo.DeptVO;
 import com.youlai.boot.system.model.form.DeptForm;
+import com.youlai.boot.system.model.vo.DeptVO;
 import org.mapstruct.Mapper;
 
 /**

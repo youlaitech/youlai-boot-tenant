@@ -1,10 +1,10 @@
 package com.youlai.boot.system.converter;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.youlai.boot.system.model.entity.Role;
-import com.youlai.boot.system.model.vo.RolePageVO;
 import com.youlai.boot.common.model.Option;
+import com.youlai.boot.system.model.entity.Role;
 import com.youlai.boot.system.model.form.RoleForm;
+import com.youlai.boot.system.model.vo.RolePageVO;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Mappings;

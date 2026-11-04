@@ -1,11 +1,11 @@
 package com.youlai.boot.system.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.youlai.boot.common.model.Option;
 import com.youlai.boot.system.model.dto.MenuCreateDTO;
+import com.youlai.boot.system.model.entity.Menu;
 import com.youlai.boot.system.model.form.MenuAiFillForm;
 import com.youlai.boot.system.model.form.MenuForm;
-import com.youlai.boot.common.model.Option;
-import com.youlai.boot.system.model.entity.Menu;
 import com.youlai.boot.system.model.query.MenuQuery;
 import com.youlai.boot.system.model.vo.MenuAiVO;
 import com.youlai.boot.system.model.vo.MenuVO;

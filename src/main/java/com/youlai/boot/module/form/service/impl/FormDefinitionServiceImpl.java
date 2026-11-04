@@ -582,9 +582,7 @@ public class FormDefinitionServiceImpl extends ServiceImpl<FormDefinitionMapper,
                 .toList();
     }
 
-    //---------------------------------------------------
     // AI 辅助：未开启 AI 时调用返回业务异常
-    //---------------------------------------------------
 
     /**
      * 用 AI 把需求描述转成 form-create 规则

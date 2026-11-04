@@ -68,7 +68,6 @@ public class GenTableColumn implements Serializable {
     // 表单类型
     private FormTypeEnum formType;
 
-    // 查询方式
     private QueryTypeEnum queryType;
 
     // 是否在列表显示
@@ -80,10 +79,8 @@ public class GenTableColumn implements Serializable {
     // 是否在查询条件显示
     private Integer isShowInQuery;
 
-    // 是否必填
     private Integer isRequired;
 
-    // TypeScript类型
     @TableField(exist = false)
     @JsonIgnore
     private String tsType;

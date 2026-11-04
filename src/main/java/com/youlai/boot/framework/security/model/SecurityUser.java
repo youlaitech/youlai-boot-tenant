@@ -19,7 +19,6 @@ import java.util.Set;
 @AllArgsConstructor
 public class SecurityUser {
 
-    // 用户ID
     private Long userId;
 
     // 用户名
@@ -40,7 +39,6 @@ public class SecurityUser {
     // 性别
     private Integer gender;
 
-    // 部门ID
     private Long deptId;
 
     // 租户ID

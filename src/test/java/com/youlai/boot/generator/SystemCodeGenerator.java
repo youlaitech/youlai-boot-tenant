@@ -83,8 +83,7 @@ public class SystemCodeGenerator {
                                     .formatServiceFileName("%sService"
                                     );
 
-
-                            builder.addTablePrefix("sys_") // 过滤移除表前缀 sys_user 表生成的实体类 User.java
+builder.addTablePrefix("sys_") // 过滤移除表前缀 sys_user 表生成的实体类 User.java
                                     .addInclude(scanner.apply("请输入表名，多个表名用,隔开"));
                         }
                 )

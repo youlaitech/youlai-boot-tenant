@@ -1,8 +1,8 @@
 package com.youlai.boot.system.model.vo;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.youlai.boot.common.enums.LogModuleEnum;
 import com.youlai.boot.common.enums.ActionTypeEnum;
+import com.youlai.boot.common.enums.LogModuleEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 

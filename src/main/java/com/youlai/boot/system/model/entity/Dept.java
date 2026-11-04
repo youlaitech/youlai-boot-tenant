@@ -36,10 +36,8 @@ public class Dept extends BaseEntity {
     // 状态(1-正常 0-禁用)
     private Integer status;
 
-    // 创建人 ID
     private Long createBy;
 
-    // 更新人 ID
     private Long updateBy;
 
     // 是否删除(0-否 1-是)

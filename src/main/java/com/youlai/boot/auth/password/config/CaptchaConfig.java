@@ -51,5 +51,4 @@ public class CaptchaConfig {
         return new Font(fontName, fontWight, fontSize);
     }
 
-
 }

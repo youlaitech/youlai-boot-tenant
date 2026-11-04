@@ -6,10 +6,6 @@ import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.youlai.boot.YouLaiBootApplication;
-import com.youlai.boot.common.enums.EnvEnum;
-import com.youlai.boot.common.exception.BusinessException;
-import com.youlai.boot.codegen.property.CodegenProperties;
 import com.youlai.boot.codegen.converter.CodegenConverter;
 import com.youlai.boot.codegen.enums.FormTypeEnum;
 import com.youlai.boot.codegen.enums.JavaTypeEnum;
@@ -20,14 +16,18 @@ import com.youlai.boot.codegen.model.entity.GenTable;
 import com.youlai.boot.codegen.model.entity.GenTableColumn;
 import com.youlai.boot.codegen.model.form.GenConfigForm;
 import com.youlai.boot.codegen.model.vo.ColumnMetaVO;
-import com.youlai.boot.codegen.model.vo.TableMetaVO;
-import com.youlai.boot.codegen.service.GenTableColumnService;
 import com.youlai.boot.codegen.model.vo.GenConfigAiVO;
+import com.youlai.boot.codegen.model.vo.TableMetaVO;
+import com.youlai.boot.codegen.property.CodegenProperties;
+import com.youlai.boot.codegen.service.GenTableColumnService;
 import com.youlai.boot.codegen.service.GenTableService;
+import com.youlai.boot.common.enums.EnvEnum;
+import com.youlai.boot.common.exception.BusinessException;
 import com.youlai.boot.support.ai.AiChatService;
 import com.youlai.boot.support.ai.PromptLoader;
 import com.youlai.boot.system.model.dto.MenuCreateDTO;
 import com.youlai.boot.system.service.MenuService;
+import com.youlai.boot.YouLaiBootApplication;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -74,7 +74,6 @@ public class GenTableServiceImpl extends ServiceImpl<GenTableMapper, GenTable> i
      */
     @Override
     public GenConfigForm getGenTableFormData(String tableName) {
-        // 查询表生成配置
         GenTable genTable = this.getOne(
                 new LambdaQueryWrapper<>(GenTable.class)
                         .eq(GenTable::getTableName, tableName)
@@ -113,10 +112,8 @@ public class GenTableServiceImpl extends ServiceImpl<GenTableMapper, GenTable> i
         // 根据表的列 + 已经存在的字段生成配置 得到 组合后的字段生成配置
         List<GenTableColumn> genTableColumns = new ArrayList<>();
 
-        // 获取表的列
         List<ColumnMetaVO> tableColumns = databaseMapper.getTableColumns(tableName);
         if (CollectionUtil.isNotEmpty(tableColumns)) {
-            // 查询字段生成配置
             List<GenTableColumn> fieldConfigList = genTableColumnService.list(
                     new LambdaQueryWrapper<GenTableColumn>()
                             .eq(GenTableColumn::getTableId, genTable.getId())
@@ -201,11 +198,13 @@ public class GenTableServiceImpl extends ServiceImpl<GenTableMapper, GenTable> i
         // 如果选择上级菜单且当前环境不是生产环境，则保存菜单
         Long parentMenuId = formData.getParentMenuId();
         if (parentMenuId != null && !EnvEnum.PROD.getValue().equals(springProfilesActive)) {
+            String permissionPrefix = codegenProperties.resolvePermissionPrefix(
+                    genTable.getModuleName(), genTable.getEntityName());
             MenuCreateDTO dto = new MenuCreateDTO(
                     genTable.getBusinessName(),
                     genTable.getEntityName(),
                     genTable.getModuleName(),
-                    genTable.getTableName()
+                    permissionPrefix
             );
             menuService.addMenuForCodegen(parentMenuId, dto);
         }
@@ -241,9 +240,7 @@ public class GenTableServiceImpl extends ServiceImpl<GenTableMapper, GenTable> i
         }
     }
 
-    //---------------------------------------------------
     // AI 辅助：未开启 AI 时调用返回业务异常
-    //---------------------------------------------------
 
     /**
      * 用 AI 推断代码生成配置

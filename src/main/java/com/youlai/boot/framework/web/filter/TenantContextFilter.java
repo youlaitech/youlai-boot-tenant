@@ -1,10 +1,10 @@
 package com.youlai.boot.framework.web.filter;
 
 import com.youlai.boot.common.constant.SecurityConstants;
+import com.youlai.boot.framework.security.model.SecurityUserDetails;
+import com.youlai.boot.framework.security.session.SessionService;
 import com.youlai.boot.framework.tenant.TenantContextHolder;
 import com.youlai.boot.framework.tenant.TenantDomainResolver;
-import com.youlai.boot.framework.security.model.SecurityUserDetails;
-import com.youlai.boot.framework.security.token.TokenManager;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -12,7 +12,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.annotation.Order;
-import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
@@ -32,65 +31,59 @@ import java.io.IOException;
 @RequiredArgsConstructor
 public class TenantContextFilter extends OncePerRequestFilter {
 
-    private final TokenManager tokenManager;
+    private final SessionService sessionService;
     private final TenantDomainResolver tenantDomainResolver;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
-
         try {
-            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-
-            Long tenantIdFromAuth = resolveTenantFromAuthentication(authentication);
-
-            Authentication authenticationFromToken = null;
-            if (tenantIdFromAuth == null) {
-                authenticationFromToken = resolveAuthenticationFromToken(request);
-                tenantIdFromAuth = resolveTenantFromAuthentication(authenticationFromToken);
-            }
-
-            Long tenantId = tenantIdFromAuth;
-
-            if (tenantId == null) {
-                String domain = request != null ? request.getServerName() : null;
-                if (StringUtils.hasText(domain)) {
-                    tenantId = tenantDomainResolver.getTenantIdByDomain(domain);
-                }
-            }
-
+            Long tenantId = resolveTenantId(request);
             if (tenantId != null) {
                 TenantContextHolder.setTenantId(tenantId);
-                log.debug("TenantContextFilter set tenantId: {}", tenantId);
             }
-
             filterChain.doFilter(request, response);
         } finally {
             TenantContextHolder.clear();
         }
     }
 
-    private Long resolveTenantFromAuthentication(Authentication authentication) {
-        if (authentication == null) {
-            return null;
+    /**
+     * 按会话身份、访问凭证、域名的顺序确定租户
+     */
+    private Long resolveTenantId(HttpServletRequest request) {
+        Long tenantId = tenantFromPrincipal();
+        if (tenantId == null) {
+            tenantId = tenantFromAccessToken(request);
         }
-        Object principal = authentication.getPrincipal();
-        if (principal instanceof SecurityUserDetails details) {
-            return details.getTenantId();
+        if (tenantId == null) {
+            String domain = request.getServerName();
+            if (StringUtils.hasText(domain)) {
+                tenantId = tenantDomainResolver.getTenantIdByDomain(domain);
+            }
         }
-        return null;
+        return tenantId;
     }
 
-    private Authentication resolveAuthenticationFromToken(HttpServletRequest request) {
+    private Long tenantFromPrincipal() {
+        var authentication = SecurityContextHolder.getContext().getAuthentication();
+        return authentication != null && authentication.getPrincipal() instanceof SecurityUserDetails details
+                ? details.getTenantId() : null;
+    }
+
+    /**
+     * 过滤器早于安全链执行，此时只能从会话反查租户
+     */
+    private Long tenantFromAccessToken(HttpServletRequest request) {
         String authHeader = request.getHeader("Authorization");
         if (!StringUtils.hasText(authHeader) || !authHeader.startsWith(SecurityConstants.BEARER_TOKEN_PREFIX)) {
             return null;
         }
         String token = authHeader.substring(SecurityConstants.BEARER_TOKEN_PREFIX.length());
         try {
-            return tokenManager.parseToken(token);
+            return sessionService.authenticate(token).principal().tenantId();
         } catch (Exception e) {
-            log.warn("TenantContextFilter parseToken failed: {}", e.getMessage());
+            log.warn("TenantContextFilter session lookup failed: {}", e.getMessage());
             return null;
         }
     }

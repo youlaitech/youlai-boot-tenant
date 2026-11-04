@@ -35,8 +35,7 @@ public class Option<T> {
         this.tag= tag;
     }
 
-
-    @Schema(description="选项的值")
+@Schema(description="选项的值")
     private T value;
 
     @Schema(description="选项的标签")

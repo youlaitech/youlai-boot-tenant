@@ -52,10 +52,8 @@ public class Notice extends BaseEntity {
     // 撤回时间
     private LocalDateTime revokeTime;
 
-    // 创建人ID
     private Long createBy;
 
-    // 更新人ID
     private Long updateBy;
 
     // 逻辑删除标识(0-未删除 1-已删除)

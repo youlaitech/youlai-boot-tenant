@@ -34,10 +34,8 @@ public class GenConfigAiVO {
         // 表单类型枚举名
         private String formType;
 
-        // 查询类型枚举名
         private String queryType;
 
-        // 是否必填
         private Integer isRequired;
 
         // 是否在列表显示

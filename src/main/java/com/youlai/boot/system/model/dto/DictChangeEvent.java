@@ -21,7 +21,6 @@ public class DictChangeEvent implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
 
-    // 字典编码
     private String dictCode;
 
     // 事件时间戳

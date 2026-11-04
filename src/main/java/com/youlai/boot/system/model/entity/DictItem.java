@@ -24,7 +24,6 @@ public class DictItem {
     @TableField(fill = FieldFill.INSERT_UPDATE)
     private LocalDateTime updateTime;
 
-    // 字典编码
     private String dictCode;
 
     // 字典项名称
@@ -47,11 +46,9 @@ public class DictItem {
     @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private String tagType;
 
-    // 创建人 ID
     @TableField(fill = FieldFill.INSERT)
     private Long createBy;
 
-    // 更新人 ID
     @TableField(fill = FieldFill.INSERT_UPDATE)
     private Long updateBy;
 

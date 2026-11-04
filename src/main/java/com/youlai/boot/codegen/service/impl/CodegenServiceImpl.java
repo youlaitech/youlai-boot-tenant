@@ -11,8 +11,6 @@ import cn.hutool.extra.template.TemplateEngine;
 import cn.hutool.extra.template.TemplateUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.youlai.boot.common.exception.BusinessException;
-import com.youlai.boot.codegen.property.CodegenProperties;
 import com.youlai.boot.codegen.enums.JavaTypeEnum;
 import com.youlai.boot.codegen.mapper.DatabaseMapper;
 import com.youlai.boot.codegen.model.entity.GenTable;
@@ -20,9 +18,11 @@ import com.youlai.boot.codegen.model.entity.GenTableColumn;
 import com.youlai.boot.codegen.model.query.TableQuery;
 import com.youlai.boot.codegen.model.vo.CodegenPreviewVO;
 import com.youlai.boot.codegen.model.vo.TablePageVO;
+import com.youlai.boot.codegen.property.CodegenProperties;
 import com.youlai.boot.codegen.service.CodegenService;
 import com.youlai.boot.codegen.service.GenTableColumnService;
 import com.youlai.boot.codegen.service.GenTableService;
+import com.youlai.boot.common.exception.BusinessException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -230,7 +230,10 @@ public class CodegenServiceImpl implements CodegenService {
         String entityUpperSnake = StrUtil.toSymbolCase(entityName, '_').toUpperCase();
         bindMap.put("entityLowerCamel", entityLowerCamel);
         bindMap.put("entityKebab", entityKebab);
+        bindMap.put("entityKebabPlural", toPluralKebab(entityKebab));
         bindMap.put("entityUpperSnake", entityUpperSnake);
+        bindMap.put("permissionPrefix",
+                codegenProperties.resolvePermissionPrefix(genTable.getModuleName(), entityName));
         bindMap.put("businessName", genTable.getBusinessName());
         bindMap.put("entityComment", genTable.getBusinessName());
         bindMap.put("fieldConfigs", fieldConfigs);
@@ -305,6 +308,19 @@ public class CodegenServiceImpl implements CodegenService {
                 log.error("Error while adding file {} to zip", fileName, e);
             }
         }
+    }
+
+    /**
+     * 实体名转接口路径复数形式，如 dict-item → dict-items、category → categories
+     */
+    private static String toPluralKebab(String word) {
+        if (word.matches(".*(s|x|z|ch|sh)$")) {
+            return word + "es";
+        }
+        if (word.matches(".*[^aeiou]y$")) {
+            return word.substring(0, word.length() - 1) + "ies";
+        }
+        return word + "s";
     }
 
 }

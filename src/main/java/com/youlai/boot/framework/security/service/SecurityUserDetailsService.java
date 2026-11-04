@@ -1,7 +1,7 @@
 package com.youlai.boot.framework.security.service;
 
-import com.youlai.boot.framework.security.model.SecurityUserDetails;
 import com.youlai.boot.framework.security.model.SecurityUser;
+import com.youlai.boot.framework.security.model.SecurityUserDetails;
 import com.youlai.boot.framework.security.port.UserAuthenticationPort;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

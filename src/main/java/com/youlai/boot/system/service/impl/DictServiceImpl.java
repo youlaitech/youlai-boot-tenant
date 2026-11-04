@@ -6,7 +6,9 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.youlai.boot.common.exception.BusinessException;
 import com.youlai.boot.common.model.Option;
+import com.youlai.boot.support.realtime.RealtimeService;
 import com.youlai.boot.system.converter.DictConverter;
+import com.youlai.boot.system.event.DictChangedEvent;
 import com.youlai.boot.system.mapper.DictMapper;
 import com.youlai.boot.system.model.entity.Dict;
 import com.youlai.boot.system.model.entity.DictItem;
@@ -14,8 +16,6 @@ import com.youlai.boot.system.model.form.DictForm;
 import com.youlai.boot.system.model.query.DictQuery;
 import com.youlai.boot.system.model.vo.DictPageVO;
 import com.youlai.boot.system.service.DictItemService;
-import com.youlai.boot.support.realtime.RealtimeService;
-import com.youlai.boot.system.event.DictChangedEvent;
 import com.youlai.boot.system.service.DictService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
@@ -48,11 +48,9 @@ public class DictServiceImpl extends ServiceImpl<DictMapper, Dict> implements Di
      */
     @Override
     public Page<DictPageVO> getDictPage(DictQuery queryParams) {
-        // 查询参数
         int pageNum = queryParams.getPageNum();
         int pageSize = queryParams.getPageSize();
 
-        // 查询数据
         return this.baseMapper.getDictPage(new Page<>(pageNum, pageSize), queryParams);
     }
 
@@ -69,8 +67,7 @@ public class DictServiceImpl extends ServiceImpl<DictMapper, Dict> implements Di
                 .toList();
     }
 
-
-    /**
+/**
      * 新增字典
      *
      * @param dictForm 字典表单数据
@@ -96,15 +93,13 @@ public class DictServiceImpl extends ServiceImpl<DictMapper, Dict> implements Di
         return saved;
     }
 
-
-    /**
+/**
      * 获取字典表单详情
      *
      * @param id 字典ID
      */
     @Override
     public DictForm getDictForm(Long id) {
-        // 获取字典
         Dict entity = this.getById(id);
         if (entity == null) {
             throw new BusinessException("字典不存在");
@@ -121,7 +116,6 @@ public class DictServiceImpl extends ServiceImpl<DictMapper, Dict> implements Di
     @Override
     @Transactional
     public boolean updateDict(Long id, DictForm dictForm) {
-        // 获取字典
         Dict entity = this.getById(id);
         if (entity == null) {
             throw new BusinessException("字典不存在");
@@ -134,7 +128,6 @@ public class DictServiceImpl extends ServiceImpl<DictMapper, Dict> implements Di
             );
             Assert.isTrue(count == 0, "字典编码已存在");
         }
-        // 更新字典
         Dict dict = dictConverter.toEntity(dictForm);
         dict.setId(id);
         boolean result = this.updateById(dict);
@@ -143,7 +136,6 @@ public class DictServiceImpl extends ServiceImpl<DictMapper, Dict> implements Di
             if (!entity.getDictCode().equals(dictCode)) {
                 events.publishEvent(new DictChangedEvent(dictCode));
             }
-            // 更新字典数据
             List<DictItem> dictItemList = dictItemService.list(
                     new LambdaQueryWrapper<DictItem>()
                             .eq(DictItem::getDictCode, entity.getDictCode())
@@ -173,10 +165,8 @@ public class DictServiceImpl extends ServiceImpl<DictMapper, Dict> implements Di
         // 先取字典编码：删除后再查会被逻辑删除条件过滤，导致字典项无法级联删除
         List<String> dictCodes = this.listByIds(ids).stream().map(Dict::getDictCode).toList();
 
-        // 删除字典
         this.removeByIds(ids);
 
-        // 删除字典项
         if (!dictCodes.isEmpty()) {
             dictItemService.remove(new LambdaQueryWrapper<DictItem>()
                     .in(DictItem::getDictCode, dictCodes)

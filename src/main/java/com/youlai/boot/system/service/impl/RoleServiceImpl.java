@@ -7,10 +7,13 @@ import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.youlai.boot.common.constant.SystemConstants;
 import com.youlai.boot.common.enums.DataScopeEnum;
 import com.youlai.boot.common.exception.BusinessException;
-import com.youlai.boot.framework.security.token.TokenManager;
+import com.youlai.boot.common.model.Option;
 import com.youlai.boot.framework.security.model.RoleDataScope;
+import com.youlai.boot.framework.security.session.SessionService;
+import com.youlai.boot.framework.security.util.SecurityUtils;
 import com.youlai.boot.system.converter.RoleConverter;
 import com.youlai.boot.system.mapper.RoleMapper;
 import com.youlai.boot.system.model.entity.Role;
@@ -18,9 +21,6 @@ import com.youlai.boot.system.model.entity.RoleMenu;
 import com.youlai.boot.system.model.form.RoleForm;
 import com.youlai.boot.system.model.query.RoleQuery;
 import com.youlai.boot.system.model.vo.RolePageVO;
-import com.youlai.boot.common.constant.SystemConstants;
-import com.youlai.boot.common.model.Option;
-import com.youlai.boot.framework.security.util.SecurityUtils;
 import com.youlai.boot.system.service.RoleDeptService;
 import com.youlai.boot.system.service.RoleMenuService;
 import com.youlai.boot.system.service.RoleService;
@@ -47,7 +47,7 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
     private final RoleMenuService roleMenuService;
     private final RoleDeptService roleDeptService;
     private final UserRoleService userRoleService;
-    private final TokenManager tokenManager;
+    private final SessionService sessionService;
     private final RoleConverter roleConverter;
 
     /**
@@ -58,12 +58,10 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
      */
     @Override
     public Page<RolePageVO> getRolePage(RoleQuery queryParams) {
-        // 查询参数
         int pageNum = queryParams.getPageNum();
         int pageSize = queryParams.getPageSize();
         String keywords = queryParams.getKeywords();
 
-        // 查询数据
         Page<Role> rolePage = this.page(new Page<>(pageNum, pageSize),
                 new LambdaQueryWrapper<Role>()
                         .and(StrUtil.isNotBlank(keywords),
@@ -76,7 +74,6 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
                         .orderByAsc(Role::getSort).orderByDesc(Role::getCreateTime).orderByDesc(Role::getUpdateTime)
         );
 
-        // 实体转换
         return roleConverter.toPageVo(rolePage);
     }
 
@@ -87,14 +84,12 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
      */
     @Override
     public List<Option<Long>> listRoleOptions() {
-        // 查询数据
         List<Role> roleList = this.list(new LambdaQueryWrapper<Role>()
                 .ne(!SecurityUtils.isRoot(), Role::getCode, SystemConstants.ROOT_ROLE_CODE)
                 .select(Role::getId, Role::getName)
                 .orderByAsc(Role::getSort)
         );
 
-        // 实体转换
         return roleConverter.toOptions(roleList);
     }
 
@@ -147,7 +142,6 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
                 ));
         Assert.isTrue(count == 0, "角色名称或角色编码已存在，请修改后重试！");
 
-        // 实体转换
         Role role = roleConverter.toEntity(roleForm);
 
         boolean result = this.saveOrUpdate(role);
@@ -183,7 +177,7 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
                 if (dataScopeChanged || customDeptChanged) {
                     List<Long> userIds = userRoleService.listUserIdsByRoleId(savedRoleId);
                     if (CollectionUtil.isNotEmpty(userIds)) {
-                        userIds.forEach(tokenManager::invalidateUserSessions);
+                        userIds.forEach(sessionService::revokeUserSessions);
                     }
                 }
             }
@@ -226,14 +220,13 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
         role.setStatus(status);
         boolean result = this.updateById(role);
         if (result) {
-            // 刷新角色的权限缓存
             roleMenuService.refreshRolePermsCache(role.getCode());
 
             // 角色禁用时使该角色下所有用户的会话失效
             if (status == 0) {
                 List<Long> userIds = userRoleService.listUserIdsByRoleId(roleId);
                 for (Long userId : userIds) {
-                    tokenManager.invalidateUserSessions(userId);
+                    sessionService.revokeUserSessions(userId);
                 }
             }
         }
@@ -291,14 +284,12 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
     public void assignMenusToRole(Long roleId, List<Long> menuIds) {
         Role role = this.getById(roleId);
         if (role == null) {
-            throw new RuntimeException("角色不存在");
+            throw new BusinessException("角色不存在");
         }
-        // 删除角色菜单
         roleMenuService.remove(
                 new LambdaQueryWrapper<RoleMenu>()
                         .eq(RoleMenu::getRoleId, roleId)
         );
-        // 新增角色菜单
         if (CollectionUtil.isNotEmpty(menuIds)) {
             Long tenantId = role.getTenantId();
             List<RoleMenu> roleMenus = menuIds
@@ -308,7 +299,6 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
             roleMenuService.saveBatch(roleMenus);
         }
 
-        // 刷新角色的权限缓存
         roleMenuService.refreshRolePermsCache(role.getCode());
     }
 

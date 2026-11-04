@@ -31,7 +31,6 @@ public class User extends BaseEntity {
     @TableField(updateStrategy = FieldStrategy.NOT_NULL)
     private String password;
 
-    // 部门 ID
     private Long deptId;
 
     // 用户头像
@@ -49,10 +48,8 @@ public class User extends BaseEntity {
     @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private String email;
 
-    // 创建人 ID
     private Long createBy;
 
-    // 更新人 ID
     private Long updateBy;
 
     // 是否删除(0-否 1-是)

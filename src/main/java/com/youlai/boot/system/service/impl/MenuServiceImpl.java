@@ -7,11 +7,20 @@ import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.youlai.boot.common.base.IBaseEnum;
+import com.youlai.boot.common.constant.SystemConstants;
+import com.youlai.boot.common.enums.StatusEnum;
+import com.youlai.boot.common.exception.BusinessException;
+import com.youlai.boot.common.model.KeyValue;
+import com.youlai.boot.common.model.Option;
 import com.youlai.boot.framework.security.util.SecurityUtils;
-import com.youlai.boot.system.converter.MenuConverter;
-import com.youlai.boot.system.mapper.MenuMapper;
+import com.youlai.boot.framework.tenant.TenantContextHolder;
 import com.youlai.boot.support.ai.AiChatService;
 import com.youlai.boot.support.ai.PromptLoader;
+import com.youlai.boot.system.converter.MenuConverter;
+import com.youlai.boot.system.enums.MenuScopeEnum;
+import com.youlai.boot.system.enums.MenuTypeEnum;
+import com.youlai.boot.system.mapper.MenuMapper;
 import com.youlai.boot.system.model.dto.MenuCreateDTO;
 import com.youlai.boot.system.model.entity.Menu;
 import com.youlai.boot.system.model.entity.Tenant;
@@ -21,20 +30,11 @@ import com.youlai.boot.system.model.query.MenuQuery;
 import com.youlai.boot.system.model.vo.MenuAiVO;
 import com.youlai.boot.system.model.vo.MenuVO;
 import com.youlai.boot.system.model.vo.RouteVO;
-import com.youlai.boot.common.base.IBaseEnum;
-import com.youlai.boot.common.constant.SystemConstants;
-import com.youlai.boot.common.exception.BusinessException;
-import com.youlai.boot.framework.tenant.TenantContextHolder;
-import com.youlai.boot.system.enums.MenuTypeEnum;
-import com.youlai.boot.common.enums.StatusEnum;
-import com.youlai.boot.common.model.KeyValue;
-import com.youlai.boot.common.model.Option;
 import com.youlai.boot.system.service.MenuService;
 import com.youlai.boot.system.service.RoleMenuService;
 import com.youlai.boot.system.service.TenantMenuService;
 import com.youlai.boot.system.service.TenantPlanMenuService;
 import com.youlai.boot.system.service.TenantService;
-import com.youlai.boot.system.enums.MenuScopeEnum;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.cache.annotation.CacheEvict;
@@ -68,8 +68,7 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements Me
 
     private final TenantService tenantService;
 
-
-    /**
+/**
      * 菜单列表
      *
      * @param queryParams {@link MenuQuery}
@@ -80,12 +79,10 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements Me
                 .like(StrUtil.isNotBlank(queryParams.getKeywords()), Menu::getName, queryParams.getKeywords())
                 .orderByAsc(Menu::getSort)
         );
-        // 获取所有菜单ID
         Set<Long> menuIds = menus.stream()
                 .map(Menu::getId)
                 .collect(Collectors.toSet());
 
-        // 获取所有父级ID
         Set<Long> parentIds = menus.stream()
                 .map(Menu::getParentId)
                 .collect(Collectors.toSet());
@@ -565,8 +562,7 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements Me
         }
     }
 
-
-    /**
+/**
      * 修改菜单显示状态
      *
      * @param menuId  菜单ID
@@ -686,14 +682,11 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements Me
             }
 
             // 生成 CRUD 按钮权限
-            saveCrudButtons(menu.getId(), dto.moduleName() + ":" + dto.tableName().replace("_", "-"),
-                    treePath, menu.getScope());
+            saveCrudButtons(menu.getId(), dto.permissionPrefix(), treePath, menu.getScope());
         }
     }
 
-    //---------------------------------------------------
     // AI 辅助：未开启 AI 时调用返回业务异常
-    //---------------------------------------------------
 
     /**
      * 用 AI 推断菜单的访问路径、权限标识与配套按钮

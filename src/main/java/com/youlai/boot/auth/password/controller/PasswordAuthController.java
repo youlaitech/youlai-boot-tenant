@@ -9,8 +9,8 @@ import com.youlai.boot.common.enums.LogModuleEnum;
 import com.youlai.boot.common.enums.StatusEnum;
 import com.youlai.boot.common.result.Result;
 import com.youlai.boot.common.result.ResultCode;
-import com.youlai.boot.framework.security.model.AuthenticationToken;
 import com.youlai.boot.framework.security.model.SecurityUser;
+import com.youlai.boot.framework.security.model.TokenPair;
 import com.youlai.boot.framework.tenant.TenantContextHolder;
 import com.youlai.boot.framework.web.ratelimit.RateLimit;
 import com.youlai.boot.system.model.entity.User;
@@ -59,15 +59,15 @@ public class PasswordAuthController {
     @PostMapping("/login")
     @Log(module = LogModuleEnum.LOGIN, value = ActionTypeEnum.LOGIN)
     @RateLimit
-    public Result<AuthenticationToken> login(HttpServletRequest request, @RequestBody @Valid LoginForm loginForm) {
+    public Result<TokenPair> login(HttpServletRequest request, @RequestBody @Valid LoginForm loginForm) {
         String username = loginForm.getUsername();
         String password = loginForm.getPassword();
         Long tenantId = loginForm.getTenantId();
 
         // 1. 指定了租户ID，直接登录
         if (tenantId != null) {
-            AuthenticationToken authenticationToken = passwordAuthService.login(username, password, tenantId);
-            return Result.success(authenticationToken);
+            TokenPair tokenPair = passwordAuthService.login(username, password, tenantId);
+            return Result.success(tokenPair);
         }
 
         // 2. 未指定租户ID，优先从域名解析租户
@@ -75,8 +75,8 @@ public class PasswordAuthController {
         if (domain != null) {
             Long tenantIdFromDomain = tenantService.getTenantIdByDomain(domain);
             if (tenantIdFromDomain != null) {
-                AuthenticationToken authenticationToken = passwordAuthService.login(username, password, tenantIdFromDomain);
-                return Result.success(authenticationToken);
+                TokenPair tokenPair = passwordAuthService.login(username, password, tenantIdFromDomain);
+                return Result.success(tokenPair);
             }
         }
 
@@ -121,16 +121,16 @@ public class PasswordAuthController {
                 TenantContextHolder.clear();
             }
             if (authInfo != null && Boolean.TRUE.equals(authInfo.getCanSwitchTenant())) {
-                AuthenticationToken authenticationToken = passwordAuthService.login(username, password, candidate.getTenantId());
-                return Result.success(authenticationToken);
+                TokenPair tokenPair = passwordAuthService.login(username, password, candidate.getTenantId());
+                return Result.success(tokenPair);
             }
         }
 
         // 无租户切换权限：仅允许单一租户账号登录
         if (passwordMatchedUsers.size() == 1) {
             User user = passwordMatchedUsers.get(0);
-            AuthenticationToken authenticationToken = passwordAuthService.login(username, password, user.getTenantId());
-            return Result.success(authenticationToken);
+            TokenPair tokenPair = passwordAuthService.login(username, password, user.getTenantId());
+            return Result.success(tokenPair);
         }
 
         return Result.failed("该账号存在于多个租户下，请使用租户域名或指定租户登录");

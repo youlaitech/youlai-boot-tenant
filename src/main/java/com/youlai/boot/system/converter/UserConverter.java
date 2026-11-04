@@ -2,11 +2,11 @@ package com.youlai.boot.system.converter;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.youlai.boot.common.model.Option;
-import com.youlai.boot.system.model.entity.User;
-import com.youlai.boot.system.model.vo.CurrentUserVO;
-import com.youlai.boot.system.model.form.UserForm;
 import com.youlai.boot.system.model.dto.UserImportDTO;
+import com.youlai.boot.system.model.entity.User;
+import com.youlai.boot.system.model.form.UserForm;
 import com.youlai.boot.system.model.form.UserProfileForm;
+import com.youlai.boot.system.model.vo.CurrentUserVO;
 import org.mapstruct.InheritInverseConfiguration;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;

@@ -29,6 +29,6 @@ public class FieldValidator implements ConstraintValidator<ValidField, String> {
         if (value == null) {
             return true;
         }
-        return Arrays.asList(allowedValues).contains(value);
+        return Arrays.stream(allowedValues).anyMatch(allowed -> allowed.equalsIgnoreCase(value));
     }
 }

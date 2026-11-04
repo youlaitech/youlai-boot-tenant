@@ -10,8 +10,8 @@ import com.youlai.boot.common.result.Result;
 import com.youlai.boot.framework.web.repeatsubmit.RepeatSubmit;
 import com.youlai.boot.system.model.form.DictForm;
 import com.youlai.boot.system.model.form.DictItemForm;
-import com.youlai.boot.system.model.query.DictQuery;
 import com.youlai.boot.system.model.query.DictItemQuery;
+import com.youlai.boot.system.model.query.DictQuery;
 import com.youlai.boot.system.model.vo.DictItemOptionVO;
 import com.youlai.boot.system.model.vo.DictItemPageVO;
 import com.youlai.boot.system.model.vo.DictPageVO;
@@ -53,8 +53,7 @@ public class DictController {
         return PageResult.success(result);
     }
 
-
-    @Operation(summary = "字典列表")
+@Operation(summary = "字典列表")
     @GetMapping("/options")
     public Result<List<Option<String>>> getDictList() {
         List<Option<String>> list = dictService.getDictList();
@@ -77,7 +76,6 @@ public class DictController {
     @Log(module = LogModuleEnum.DICT, value = ActionTypeEnum.INSERT)
     public Result<Void> saveDict(@Valid @RequestBody DictForm formData) {
         boolean result = dictService.saveDict(formData);
-        // 发送字典更新通知
         if (result) {
         }
         return Result.judge(result);
@@ -92,7 +90,6 @@ public class DictController {
             @RequestBody @Valid DictForm formData
     ) {
         boolean status = dictService.updateDict(dictId, formData);
-        // 发送字典更新通知
         if (status && formData.getDictCode() != null) {
         }
         return Result.judge(status);
@@ -160,7 +157,6 @@ public class DictController {
         formData.setDictCode(dictCode);
         boolean result = dictItemService.saveDictItem(formData);
 
-        // 发送字典更新通知
         if (result) {
         }
 
@@ -181,7 +177,6 @@ public class DictController {
         formData.setDictCode(dictCode);
         boolean status = dictItemService.updateDictItem(formData);
 
-        // 发送字典更新通知
         if (status) {
         }
 
@@ -197,7 +192,6 @@ public class DictController {
             @Parameter(description = "字典项ID，多个以英文逗号(,)拼接") @PathVariable String itemIds
     ) {
         dictItemService.deleteDictItemByIds(itemIds);
-        // 发送字典更新通知
         return Result.success();
     }
 

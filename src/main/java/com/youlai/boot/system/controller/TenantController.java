@@ -1,9 +1,10 @@
 package com.youlai.boot.system.controller;
 
-import com.youlai.boot.framework.tenant.TenantContextHolder;
+import com.youlai.boot.common.enums.StatusEnum;
 import com.youlai.boot.common.result.PageResult;
 import com.youlai.boot.common.result.Result;
 import com.youlai.boot.framework.security.util.SecurityUtils;
+import com.youlai.boot.framework.tenant.TenantContextHolder;
 import com.youlai.boot.system.model.form.TenantCreateForm;
 import com.youlai.boot.system.model.form.TenantForm;
 import com.youlai.boot.system.model.query.TenantQuery;
@@ -11,7 +12,6 @@ import com.youlai.boot.system.model.vo.TenantCreateResultVO;
 import com.youlai.boot.system.model.vo.TenantPageVO;
 import com.youlai.boot.system.model.vo.TenantVO;
 import com.youlai.boot.system.service.TenantService;
-import com.youlai.boot.common.enums.StatusEnum;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;

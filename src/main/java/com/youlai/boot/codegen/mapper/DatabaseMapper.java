@@ -2,9 +2,9 @@ package com.youlai.boot.codegen.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.youlai.boot.codegen.model.query.TableQuery;
 import com.youlai.boot.codegen.model.vo.ColumnMetaVO;
 import com.youlai.boot.codegen.model.vo.TableMetaVO;
-import com.youlai.boot.codegen.model.query.TableQuery;
 import com.youlai.boot.codegen.model.vo.TablePageVO;
 import org.apache.ibatis.annotations.Mapper;
 

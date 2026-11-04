@@ -19,6 +19,17 @@
         FROM
             ${tableName}
         <where>
+        #if($fieldConfigs)
+            #set ($hasDeleted = false)
+            #foreach($fieldConfig in ${fieldConfigs})
+                #if($fieldConfig.fieldName == "isDeleted" || $fieldConfig.columnName == "is_deleted")
+                    #set ($hasDeleted = true)
+                #end
+            #end
+            #if($hasDeleted)
+                is_deleted = 0
+            #end
+        #end
             #if($fieldConfigs)
                 #foreach($fieldConfig in ${fieldConfigs})
                     #if($fieldConfig.isShowInQuery)
@@ -74,6 +85,7 @@
                 #end
             #end
         </where>
+        ORDER BY id DESC
     </select>
 
 </mapper>

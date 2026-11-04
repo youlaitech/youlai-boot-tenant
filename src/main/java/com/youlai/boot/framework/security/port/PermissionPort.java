@@ -10,10 +10,7 @@ import java.util.Set;
 public interface PermissionPort {
 
     /**
-     * 根据角色编码集合查询权限标识集合
-     *
-     * @param roleCodes 角色编码集合
-     * @return 权限标识集合，如 "sys:user:create"
+     * 按角色编码查询权限标识，如 "sys:user:create"
      */
     Set<String> getRolePerms(Set<String> roleCodes);
 }

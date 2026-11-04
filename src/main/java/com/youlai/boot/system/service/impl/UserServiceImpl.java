@@ -14,24 +14,24 @@ import com.youlai.boot.common.exception.BusinessException;
 import com.youlai.boot.common.model.Option;
 import com.youlai.boot.framework.security.model.RoleDataScope;
 import com.youlai.boot.framework.security.model.SecurityUser;
-import com.youlai.boot.framework.security.token.TokenManager;
 import com.youlai.boot.framework.security.port.PermissionPort;
+import com.youlai.boot.framework.security.session.SessionService;
 import com.youlai.boot.framework.security.util.SecurityUtils;
 import com.youlai.boot.framework.tenant.TenantContextHolder;
 import com.youlai.boot.support.mail.service.EmailService;
-import com.youlai.boot.support.sms.SmsTypeEnum;
 import com.youlai.boot.support.sms.service.SmsService;
+import com.youlai.boot.support.sms.SmsTypeEnum;
 import com.youlai.boot.system.converter.UserConverter;
 import com.youlai.boot.system.enums.DictCodeEnum;
 import com.youlai.boot.system.mapper.UserMapper;
-import com.youlai.boot.system.model.form.*;
-import com.youlai.boot.system.model.vo.CurrentUserVO;
-import com.youlai.boot.system.model.vo.UserExportVO;
 import com.youlai.boot.system.model.entity.Dept;
 import com.youlai.boot.system.model.entity.DictItem;
 import com.youlai.boot.system.model.entity.Role;
 import com.youlai.boot.system.model.entity.User;
+import com.youlai.boot.system.model.form.*;
 import com.youlai.boot.system.model.query.UserQuery;
+import com.youlai.boot.system.model.vo.CurrentUserVO;
+import com.youlai.boot.system.model.vo.UserExportVO;
 import com.youlai.boot.system.model.vo.UserPageVO;
 import com.youlai.boot.system.model.vo.UserProfileVO;
 import com.youlai.boot.system.service.*;
@@ -74,7 +74,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
 
     private final StringRedisTemplate redisTemplate;
 
-    private final TokenManager tokenManager;
+    private final SessionService sessionService;
 
     private final PermissionPort permissionPort;
 
@@ -82,8 +82,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
 
     private final UserConverter userConverter;
 
-
-    /**
+/**
      * 获取用户分页列表
      *
      * @param queryParams 查询参数
@@ -100,7 +99,6 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         boolean isRoot = SecurityUtils.isRoot();
         queryParams.setIsRoot(isRoot);
 
-        // 查询数据
         return this.baseMapper.getUserPage(page, queryParams);
     }
 /**
@@ -174,16 +172,13 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
                 .eq(User::getUsername, username));
         Assert.isTrue(count == 0, "用户名已存在");
 
-        // 设置默认加密密码
         String defaultEncryptPwd = passwordEncoder.encode(SystemConstants.DEFAULT_PASSWORD);
         entity.setPassword(defaultEncryptPwd);
         entity.setCreateBy(SecurityUtils.getUserId());
 
-        // 新增用户
         boolean result = this.save(entity);
 
         if (result) {
-            // 保存用户角色
             userRoleService.saveUserRoles(entity.getId(), userForm.getRoleIds());
         }
         return result;
@@ -202,7 +197,6 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
 
         String username = userForm.getUsername();
 
-        // 获取原用户信息
         User oldUser = this.getById(userId);
         Assert.notNull(oldUser, "用户不存在");
 
@@ -221,7 +215,6 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         boolean result = this.updateById(entity);
 
         if (result) {
-            // 保存用户角色
             userRoleService.saveUserRoles(entity.getId(), userForm.getRoleIds());
         }
         return result;
@@ -320,7 +313,6 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
 
         List<UserExportVO> exportUsers = this.baseMapper.listExportUsers(queryParams);
         if (CollectionUtil.isNotEmpty(exportUsers)) {
-            //获取性别的字典项
             Map<String, String> genderMap = dictItemService.list(
                             new LambdaQueryWrapper<DictItem>().eq(DictItem::getDictCode,
                                     DictCodeEnum.GENDER.getValue())
@@ -334,7 +326,6 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
                     return;
                 }
 
-                // 判断map是否为空
                 if (genderMap.isEmpty()) {
                     return;
                 }
@@ -355,7 +346,6 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
 
         String username = SecurityUtils.getUsername();
 
-        // 获取登录用户基础信息
         User user = this.getOne(new LambdaQueryWrapper<User>()
                 .eq(User::getUsername, username)
                 .select(
@@ -482,7 +472,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
 
         if (result) {
             // 密码变更后，使当前用户的所有会话失效，强制重新登录
-            tokenManager.invalidateUserSessions(userId);
+            sessionService.revokeUserSessions(userId);
         }
         return result;
     }
@@ -502,7 +492,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         );
         if (result) {
             // 管理员重置用户密码后，使该用户的所有会话失效
-            tokenManager.invalidateUserSessions(userId);
+            sessionService.revokeUserSessions(userId);
         }
         return result;
     }
@@ -584,7 +574,6 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
 
         redisTemplate.delete(cacheKey);
 
-        // 更新手机号码
         return this.update(
                 new LambdaUpdateWrapper<User>()
                         .eq(User::getId, currentUserId)
@@ -638,10 +627,8 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
             throw new BusinessException("当前密码错误");
         }
 
-        // 获取前端输入的验证码
         String inputVerifyCode = form.getCode();
 
-        // 获取缓存的验证码
         String email = form.getEmail();
         String redisCacheKey = StrUtil.format(RedisConstants.Captcha.EMAIL_CODE, email);
         String cachedVerifyCode = redisTemplate.opsForValue().get(redisCacheKey);
@@ -664,7 +651,6 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
 
         redisTemplate.delete(redisCacheKey);
 
-        // 更新邮箱地址
         return this.update(
                 new LambdaUpdateWrapper<User>()
                         .eq(User::getId, currentUserId)
@@ -752,6 +738,5 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         );
         return userConverter.toOptions(list);
     }
-
 
 }

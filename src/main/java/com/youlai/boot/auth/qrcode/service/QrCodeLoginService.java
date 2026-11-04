@@ -7,12 +7,12 @@ import com.youlai.boot.auth.qrcode.model.context.QrCodeLoginContext;
 import com.youlai.boot.auth.qrcode.model.vo.QrCodeGenerateVO;
 import com.youlai.boot.auth.qrcode.model.vo.QrCodeStatusVO;
 import com.youlai.boot.common.constant.RedisConstants;
-import com.youlai.boot.common.result.ResultCode;
 import com.youlai.boot.common.exception.TokenInvalidException;
-import com.youlai.boot.framework.security.model.AuthenticationToken;
+import com.youlai.boot.common.result.ResultCode;
 import com.youlai.boot.framework.security.model.SecurityUser;
 import com.youlai.boot.framework.security.model.SecurityUserDetails;
-import com.youlai.boot.framework.security.token.TokenManager;
+import com.youlai.boot.framework.security.model.TokenPair;
+import com.youlai.boot.framework.security.session.SessionService;
 import com.youlai.boot.system.service.UserIdentityService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -45,7 +45,7 @@ public class QrCodeLoginService {
     private static final JsonMapper JSON_MAPPER = JsonMapper.builder().build();
 
     private final RedisTemplate<String, Object> redisTemplate;
-    private final TokenManager tokenManager;
+    private final SessionService sessionService;
     private final UserIdentityService userIdentityService;
 
     /**
@@ -123,7 +123,7 @@ public class QrCodeLoginService {
     /**
      * PC 端用票据换取会话令牌，CONFIRMED → LOGGED_IN（一次性）
      */
-    public AuthenticationToken login(String ticket) {
+    public TokenPair login(String ticket) {
         QrCodeLoginContext ctx = loadOrThrow(ticket);
         requireStatus(ctx, QrCodeLoginStatusEnum.CONFIRMED);
         SecurityUser securityUser = userIdentityService.getAuthInfoByUserId(ctx.getUserId());
@@ -133,7 +133,7 @@ public class QrCodeLoginService {
         SecurityUserDetails details = new SecurityUserDetails(securityUser);
         Authentication authentication = new UsernamePasswordAuthenticationToken(
                 details, null, details.getAuthorities());
-        AuthenticationToken token = tokenManager.generateToken(authentication);
+        TokenPair token = sessionService.create(authentication);
         // 换取令牌成功后立即把票据置为已使用（一次性），再次 login 会在 requireStatus(CONFIRMED) 处被拒
         ctx.setStatus(QrCodeLoginStatusEnum.LOGGED_IN.name());
         save(ctx, Math.max(remainingSeconds(ticket), MIN_REMAIN_SECONDS));

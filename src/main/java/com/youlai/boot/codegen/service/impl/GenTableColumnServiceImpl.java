@@ -17,5 +17,4 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class GenTableColumnServiceImpl extends ServiceImpl<GenTableColumnMapper, GenTableColumn> implements GenTableColumnService {
 
-
 }

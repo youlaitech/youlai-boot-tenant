@@ -3,10 +3,10 @@ package com.youlai.boot.framework.web.advice;
 import cn.hutool.core.util.StrUtil;
 import tools.jackson.core.JacksonException;
 import com.youlai.boot.common.exception.BusinessException;
+import com.youlai.boot.common.exception.RateLimitException;
+import com.youlai.boot.common.exception.TokenInvalidException;
 import com.youlai.boot.common.result.Result;
 import com.youlai.boot.common.result.ResultCode;
-import com.youlai.boot.common.exception.TokenInvalidException;
-import com.youlai.boot.common.exception.RateLimitException;
 import jakarta.servlet.ServletException;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
@@ -17,6 +17,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.jdbc.BadSqlGrammarException;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.AuthenticationServiceException;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.BindException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -212,6 +215,29 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.UNAUTHORIZED)
     public <T> Result<T> handleTokenInvalidException(TokenInvalidException e) {
         return Result.failed(e.getResultCode());
+    }
+
+    /**
+     * 处理认证服务不可用
+     */
+    @ExceptionHandler(AuthenticationServiceException.class)
+    @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
+    public Result<Void> handleAuthenticationServiceException(
+            AuthenticationServiceException exception) {
+        log.error("认证服务不可用", exception);
+        return Result.failed(ResultCode.AUTH_SERVICE_UNAVAILABLE);
+    }
+
+    /**
+     * 处理登录认证失败
+     */
+    @ExceptionHandler(AuthenticationException.class)
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    public Result<Void> handleAuthenticationException(AuthenticationException exception) {
+        ResultCode code = exception instanceof DisabledException ? ResultCode.ACCOUNT_FROZEN
+                : exception instanceof BadCredentialsException ? ResultCode.USER_PASSWORD_ERROR
+                : ResultCode.USER_LOGIN_EXCEPTION;
+        return Result.failed(code);
     }
 /**
  * 处理 Exception 异常

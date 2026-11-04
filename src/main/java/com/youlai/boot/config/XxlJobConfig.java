@@ -43,8 +43,7 @@ public class XxlJobConfig {
  * 构建 XXL-JOB 执行器
  */
 
-
-    @Bean
+@Bean
     public XxlJobSpringExecutor xxlJobExecutor() {
         log.info(">>>>>>>>>>> xxl-job config init.");
         XxlJobSpringExecutor xxlJobSpringExecutor = new XxlJobSpringExecutor();

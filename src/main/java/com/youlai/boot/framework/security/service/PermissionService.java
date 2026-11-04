@@ -2,8 +2,8 @@ package com.youlai.boot.framework.security.service;
 
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.StrUtil;
-import com.youlai.boot.framework.security.util.SecurityUtils;
 import com.youlai.boot.framework.security.port.PermissionPort;
+import com.youlai.boot.framework.security.util.SecurityUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;

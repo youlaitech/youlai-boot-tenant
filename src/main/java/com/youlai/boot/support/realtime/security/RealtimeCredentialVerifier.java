@@ -1,17 +1,12 @@
 package com.youlai.boot.support.realtime.security;
 
-import com.youlai.boot.common.exception.TokenInvalidException;
-import com.youlai.boot.framework.security.config.SecurityProperties;
-import com.youlai.boot.framework.security.model.SecurityUserDetails;
+import com.youlai.boot.common.constant.SystemConstants;
 import com.youlai.boot.framework.security.port.PermissionPort;
-import com.youlai.boot.framework.security.token.TokenManager;
+import com.youlai.boot.framework.security.session.SessionService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
 import org.springframework.util.PatternMatchUtils;
 
-import java.time.Duration;
 import java.time.Instant;
 import java.util.Set;
 
@@ -24,39 +19,19 @@ import java.util.Set;
 @Component
 @RequiredArgsConstructor
 public class RealtimeCredentialVerifier {
-    private final TokenManager tokenManager;
+    private final SessionService sessionService;
     private final PermissionPort permissions;
-    private final SecurityProperties securityProperties;
 
     /**
-     * 复用登录令牌解析并提取实时连接所需权限
+     * 复用登录会话校验并提取实时连接所需权限
      */
     public VerifiedIdentity verify(String accessToken) {
-        Authentication authentication;
-        try {
-            authentication = tokenManager.parseToken(accessToken);
-        } catch (TokenInvalidException exception) {
-            // 统一转成安全框架异常，接口层据此返回 401
-            throw new BadCredentialsException("Invalid access token", exception);
-        }
-        if (authentication == null || !(authentication.getPrincipal() instanceof SecurityUserDetails details)) {
-            throw new BadCredentialsException("Invalid access token");
-        }
-        Set<String> roles = details.getRoleCodes() == null ? Set.of() : details.getRoleCodes();
+        var session = sessionService.authenticate(accessToken);
+        Set<String> roles = session.principal().roles();
         Set<String> perms = roles.isEmpty() ? Set.of() : permissions.getRolePerms(roles);
-        boolean presenceAllowed = roles.contains("ROOT") || perms.stream()
+        boolean presenceAllowed = roles.contains(SystemConstants.ROOT_ROLE_CODE) || perms.stream()
                 .anyMatch(perm -> PatternMatchUtils.simpleMatch(perm, "sys:online:view"));
-        return new VerifiedIdentity(details.getUserId(), presenceAllowed, resolveExpiresAt());
-    }
-
-    /**
-     * 令牌解析结果不含到期时间，按会话配置的有效期计算
-     */
-    private Instant resolveExpiresAt() {
-        Duration ttl = securityProperties.getToken() == null
-                ? null : securityProperties.getToken().getAccessTokenTimeToLive();
-        long seconds = ttl == null || ttl.isZero() || ttl.isNegative() ? 3600 : ttl.toSeconds();
-        return Instant.now().plusSeconds(seconds);
+        return new VerifiedIdentity(session.principal().userId(), presenceAllowed, session.accessExpiresAt());
     }
 
     /**

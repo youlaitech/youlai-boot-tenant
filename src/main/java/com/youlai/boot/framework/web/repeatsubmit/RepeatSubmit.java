@@ -1,6 +1,5 @@
 package com.youlai.boot.framework.web.repeatsubmit;
 
-
 import java.lang.annotation.*;
 
 /**

@@ -5,11 +5,11 @@ import com.youlai.boot.auth.wxma.model.form.WxMaPhoneLoginForm;
 import com.youlai.boot.auth.wxma.model.vo.WxMaLoginVO;
 import com.youlai.boot.auth.wxma.service.WxMaAuthService;
 import com.youlai.boot.common.annotation.Log;
-import com.youlai.boot.framework.web.ratelimit.RateLimit;
 import com.youlai.boot.common.enums.ActionTypeEnum;
 import com.youlai.boot.common.enums.LogModuleEnum;
 import com.youlai.boot.common.result.Result;
-import com.youlai.boot.framework.security.model.AuthenticationToken;
+import com.youlai.boot.framework.security.model.TokenPair;
+import com.youlai.boot.framework.web.ratelimit.RateLimit;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -54,8 +54,8 @@ public class WxMaAuthController {
     @PostMapping("/phone-login")
     @Log(module = LogModuleEnum.LOGIN, value = ActionTypeEnum.LOGIN)
     @RateLimit
-    public Result<AuthenticationToken> phoneLogin(@Valid @RequestBody WxMaPhoneLoginForm req) {
-        AuthenticationToken result = wxMaAuthService.phoneLogin(req.getLoginCode(), req.getPhoneCode());
+    public Result<TokenPair> phoneLogin(@Valid @RequestBody WxMaPhoneLoginForm req) {
+        TokenPair result = wxMaAuthService.phoneLogin(req.getLoginCode(), req.getPhoneCode());
         return Result.success(result);
     }
 
@@ -63,8 +63,8 @@ public class WxMaAuthController {
     @PostMapping("/bind-mobile")
     @Log(module = LogModuleEnum.LOGIN, value = ActionTypeEnum.LOGIN)
     @RateLimit
-    public Result<AuthenticationToken> bindMobile(@Valid @RequestBody WxMaBindMobileForm req) {
-        AuthenticationToken result = wxMaAuthService.bindMobile(req.getOpenid(), req.getMobile(), req.getSmsCode());
+    public Result<TokenPair> bindMobile(@Valid @RequestBody WxMaBindMobileForm req) {
+        TokenPair result = wxMaAuthService.bindMobile(req.getLoginCode(), req.getMobile(), req.getSmsCode());
         return Result.success(result);
     }
 }

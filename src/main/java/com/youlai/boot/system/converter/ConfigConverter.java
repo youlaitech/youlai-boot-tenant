@@ -2,8 +2,8 @@ package com.youlai.boot.system.converter;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.youlai.boot.system.model.entity.Config;
-import com.youlai.boot.system.model.vo.ConfigVO;
 import com.youlai.boot.system.model.form.ConfigForm;
+import com.youlai.boot.system.model.vo.ConfigVO;
 import org.mapstruct.Mapper;
 
 /**

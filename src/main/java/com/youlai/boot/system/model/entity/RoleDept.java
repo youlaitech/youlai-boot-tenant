@@ -20,10 +20,8 @@ public class RoleDept {
     // 租户ID
     private Long tenantId;
 
-    // 角色ID
     private Long roleId;
 
-    // 部门ID
     private Long deptId;
 
 }

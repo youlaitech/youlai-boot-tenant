@@ -5,18 +5,22 @@ import cn.hutool.core.util.ObjectUtil;
 import com.youlai.boot.common.constant.SecurityConstants;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
-import java.util.*;
-import java.util.stream.Collectors;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
  * 用户详情
  *
- * @author Ray
+ * @author Ray.Hao
+ * @since 3.0.0
  */
 @Data
 @NoArgsConstructor
@@ -24,52 +28,41 @@ public class SecurityUserDetails implements UserDetails {
 
     private static final long serialVersionUID = 1L;
 
-    // 用户ID
     private Long userId;
 
-    // 部门ID
     private Long deptId;
 
-    // 租户ID
     private Long tenantId;
 
-    // 用户名
     private String username;
 
-    // 密码
+    @ToString.Exclude
     private String password;
 
-    // 昵称
     private String nickname;
 
-    // 头像
     private String avatar;
 
-    // 手机号
     private String mobile;
 
-    // 邮箱
     private String email;
 
-    // 性别
     private Integer gender;
 
-    // 状态
+    // 状态（1:启用 其它:禁用）
     private Integer status;
 
-    // 租户能否切换
     private Boolean canSwitchTenant;
 
-    // 角色编码集合
+    // 角色编码集合（不带 ROLE_ 前缀）
     private Set<String> roleCodes;
 
-    // 数据权限列表
     private List<RoleDataScope> dataScopes;
 
     /**
      * 构造函数：根据用户认证信息初始化用户详情对象
      *
-     * @param user 用户认证信息对象
+     * @param user 用户认证信息对象 {@link SecurityUser}
      */
     public SecurityUserDetails(SecurityUser user) {
         this.userId = user.getUserId();
@@ -86,27 +79,15 @@ public class SecurityUserDetails implements UserDetails {
         this.canSwitchTenant = user.getCanSwitchTenant();
         this.dataScopes = user.getDataScopes();
         this.roleCodes = user.getRoles();
-
-        this.authorities = CollectionUtil.isNotEmpty(user.getRoles())
-                ? user.getRoles().stream()
-                .map(role -> new SimpleGrantedAuthority(SecurityConstants.ROLE_PREFIX + role))
-                .collect(Collectors.toSet())
-                : Collections.emptySet();
     }
-
-    // 角色权限集合
-    private Set<GrantedAuthority> authorities;
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        if (authorities != null) {
-            return authorities;
-        }
-        if (roleCodes == null || roleCodes.isEmpty()) {
+        if (CollectionUtil.isEmpty(roleCodes)) {
             return Collections.emptySet();
         }
         return roleCodes.stream()
-                .map(SimpleGrantedAuthority::new)
+                .map(role -> new SimpleGrantedAuthority(SecurityConstants.ROLE_PREFIX + role))
                 .collect(Collectors.toSet());
     }
 
@@ -127,6 +108,6 @@ public class SecurityUserDetails implements UserDetails {
 
     @Override
     public boolean isEnabled() {
-        return this.status != null && this.status == 1;
+        return ObjectUtil.equal(status, 1);
     }
 }

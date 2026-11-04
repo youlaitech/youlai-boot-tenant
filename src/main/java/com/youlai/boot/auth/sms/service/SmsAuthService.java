@@ -3,10 +3,10 @@ package com.youlai.boot.auth.sms.service;
 import cn.hutool.core.util.StrUtil;
 import com.youlai.boot.auth.sms.token.SmsAuthenticationToken;
 import com.youlai.boot.common.constant.RedisConstants;
-import com.youlai.boot.framework.security.model.AuthenticationToken;
-import com.youlai.boot.framework.security.token.TokenManager;
-import com.youlai.boot.support.sms.SmsTypeEnum;
+import com.youlai.boot.framework.security.model.TokenPair;
+import com.youlai.boot.framework.security.session.SessionService;
 import com.youlai.boot.support.sms.service.SmsService;
+import com.youlai.boot.support.sms.SmsTypeEnum;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -31,7 +31,7 @@ import java.util.concurrent.TimeUnit;
 public class SmsAuthService {
 
     private final AuthenticationManager authenticationManager;
-    private final TokenManager tokenManager;
+    private final SessionService sessionService;
 
     private final SmsService smsService;
     private final RedisTemplate<String, Object> redisTemplate;
@@ -63,19 +63,19 @@ public class SmsAuthService {
      *
      * @param mobile 手机号
      * @param code   验证码
-     * @return 访问令牌
+     * @return 访问令牌与刷新令牌
      */
-    public AuthenticationToken loginBySms(String mobile, String code) {
+    public TokenPair loginBySms(String mobile, String code) {
         // 1. 创建用户短信验证码认证的令牌（未认证）
         SmsAuthenticationToken smsAuthenticationToken = new SmsAuthenticationToken(mobile, code);
 
         // 2. 执行认证（认证中）
         Authentication authentication = authenticationManager.authenticate(smsAuthenticationToken);
 
-        // 3. 认证成功后生成 JWT 令牌，并存入 Security 上下文，供登录日志 AOP 使用（已认证）
-        AuthenticationToken authenticationToken = tokenManager.generateToken(authentication);
+        // 3. 认证成功后创建登录会话，并存入 Security 上下文，供登录日志 AOP 使用（已认证）
+        TokenPair tokenPair = sessionService.create(authentication);
         SecurityContextHolder.getContext().setAuthentication(authentication);
-        return authenticationToken;
+        return tokenPair;
     }
 
 }

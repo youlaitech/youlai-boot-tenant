@@ -24,7 +24,6 @@ public class Dict {
     @TableField(fill = FieldFill.INSERT_UPDATE)
     private LocalDateTime updateTime;
 
-    // 字典编码
     private String dictCode;
 
     // 字典名称

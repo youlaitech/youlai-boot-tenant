@@ -1,20 +1,20 @@
 package com.youlai.boot.codegen.controller;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.youlai.boot.common.exception.BusinessException;
-import com.youlai.boot.common.annotation.Log;
-import com.youlai.boot.common.enums.ActionTypeEnum;
-import com.youlai.boot.common.enums.LogModuleEnum;
-import com.youlai.boot.common.result.PageResult;
-import com.youlai.boot.common.result.Result;
-import com.youlai.boot.codegen.property.CodegenProperties;
 import com.youlai.boot.codegen.model.form.AiFillConfigForm;
 import com.youlai.boot.codegen.model.form.GenConfigForm;
 import com.youlai.boot.codegen.model.query.TableQuery;
 import com.youlai.boot.codegen.model.vo.CodegenPreviewVO;
 import com.youlai.boot.codegen.model.vo.TablePageVO;
+import com.youlai.boot.codegen.property.CodegenProperties;
 import com.youlai.boot.codegen.service.CodegenService;
 import com.youlai.boot.codegen.service.GenTableService;
+import com.youlai.boot.common.annotation.Log;
+import com.youlai.boot.common.enums.ActionTypeEnum;
+import com.youlai.boot.common.enums.LogModuleEnum;
+import com.youlai.boot.common.exception.BusinessException;
+import com.youlai.boot.common.result.PageResult;
+import com.youlai.boot.common.result.Result;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;

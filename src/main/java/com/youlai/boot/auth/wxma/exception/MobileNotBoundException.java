@@ -10,20 +10,7 @@ import org.springframework.security.core.AuthenticationException;
  */
 public class MobileNotBoundException extends AuthenticationException {
 
-    private final String openid;
-    private final String sessionKey;
-
-    public MobileNotBoundException(String openid, String sessionKey) {
+    public MobileNotBoundException() {
         super("需要绑定手机号");
-        this.openid = openid;
-        this.sessionKey = sessionKey;
-    }
-
-    public String getOpenid() {
-        return openid;
-    }
-
-    public String getSessionKey() {
-        return sessionKey;
     }
 }

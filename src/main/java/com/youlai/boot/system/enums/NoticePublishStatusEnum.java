@@ -18,7 +18,6 @@ public enum NoticePublishStatusEnum implements IBaseEnum<Integer> {
     PUBLISHED(1, "已发布"),
     REVOKED(-1, "已撤回");
 
-
     private final Integer value;
 
     private final String label;

@@ -7,12 +7,12 @@ import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.youlai.boot.module.workflow.util.WorkflowTenantHelper;
 import com.youlai.boot.common.exception.BusinessException;
 import com.youlai.boot.framework.security.util.SecurityUtils;
 import com.youlai.boot.module.form.model.vo.FormDataVO;
 import com.youlai.boot.module.form.service.FormDataService;
 import com.youlai.boot.module.form.util.FormRuleValidator;
+import com.youlai.boot.module.workflow.config.ConditionalOnWorkflowEnabled;
 import com.youlai.boot.module.workflow.model.form.CompleteTaskForm;
 import com.youlai.boot.module.workflow.model.form.RejectTaskForm;
 import com.youlai.boot.module.workflow.model.query.WorkflowTaskPageQuery;
@@ -25,7 +25,7 @@ import com.youlai.boot.module.workflow.service.WorkflowDefinitionService;
 import com.youlai.boot.module.workflow.service.WorkflowTaskService;
 import com.youlai.boot.module.workflow.util.ApprovalHistoryHelper;
 import com.youlai.boot.module.workflow.util.BpmnModelHelper;
-import com.youlai.boot.module.workflow.config.ConditionalOnWorkflowEnabled;
+import com.youlai.boot.module.workflow.util.WorkflowTenantHelper;
 import com.youlai.boot.support.ai.AiChatService;
 import com.youlai.boot.support.ai.PromptLoader;
 import lombok.RequiredArgsConstructor;
@@ -406,9 +406,7 @@ public class WorkflowTaskServiceImpl implements WorkflowTaskService {
                 .collect(Collectors.toMap(ProcessInstance::getId, instance -> instance));
     }
 
-    //---------------------------------------------------
     // AI 辅助：未开启 AI 时调用返回业务异常
-    //---------------------------------------------------
 
     /**
      * 用 AI 汇总表单数据与审批记录，生成审批摘要

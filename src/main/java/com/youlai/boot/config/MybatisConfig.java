@@ -37,7 +37,6 @@ public class MybatisConfig {
         // 多租户
         interceptor.addInnerInterceptor(new TenantLineInnerInterceptor(tenantAccessHandler));
 
-        // 数据权限
         interceptor.addInnerInterceptor(new DataPermissionInterceptor(new RoleDataPermissionHandler()));
 
         // 分页

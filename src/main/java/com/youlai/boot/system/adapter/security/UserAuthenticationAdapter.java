@@ -2,6 +2,7 @@ package com.youlai.boot.system.adapter.security;
 
 import com.youlai.boot.framework.security.model.SecurityUser;
 import com.youlai.boot.framework.security.port.UserAuthenticationPort;
+import com.youlai.boot.system.service.UserIdentityService;
 import com.youlai.boot.system.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -18,6 +19,12 @@ import org.springframework.stereotype.Component;
 public class UserAuthenticationAdapter implements UserAuthenticationPort {
 
     private final UserService userService;
+    private final UserIdentityService userIdentityService;
+
+    @Override
+    public SecurityUser getAuthInfoByUserId(Long userId) {
+        return userIdentityService.getAuthInfoByUserId(userId);
+    }
 
     @Override
     public SecurityUser getAuthInfoByUsername(String username) {
@@ -27,5 +34,10 @@ public class UserAuthenticationAdapter implements UserAuthenticationPort {
     @Override
     public SecurityUser getAuthInfoByMobile(String mobile) {
         return userService.getAuthInfoByMobile(mobile);
+    }
+
+    @Override
+    public SecurityUser getAuthInfoByProviderAccount(String provider, String providerAccountId) {
+        return userIdentityService.getAuthInfoByProviderAccount(provider, providerAccountId);
     }
 }

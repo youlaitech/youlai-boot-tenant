@@ -2,27 +2,27 @@ package com.youlai.boot.system.controller;
 
 import cn.idev.excel.EasyExcel;
 import com.youlai.boot.common.annotation.Log;
-import com.youlai.boot.framework.web.repeatsubmit.RepeatSubmit;
 import com.youlai.boot.common.enums.ActionTypeEnum;
 import com.youlai.boot.common.enums.LogModuleEnum;
 import com.youlai.boot.common.enums.StatusEnum;
 import com.youlai.boot.common.exception.BusinessException;
-import com.youlai.boot.framework.security.util.SecurityUtils;
 import com.youlai.boot.common.model.Option;
 import com.youlai.boot.common.result.ExcelResult;
 import com.youlai.boot.common.result.PageResult;
 import com.youlai.boot.common.result.Result;
 import com.youlai.boot.common.util.ExcelUtils;
-import com.youlai.boot.system.service.UserImportReader;
+import com.youlai.boot.framework.security.session.SessionService;
+import com.youlai.boot.framework.security.util.SecurityUtils;
+import com.youlai.boot.framework.web.repeatsubmit.RepeatSubmit;
 import com.youlai.boot.system.model.form.*;
 import com.youlai.boot.system.model.form.UserImportForm;
-import com.youlai.boot.system.model.vo.UserExportVO;
 import com.youlai.boot.system.model.query.UserQuery;
 import com.youlai.boot.system.model.vo.CurrentUserVO;
+import com.youlai.boot.system.model.vo.UserExportVO;
 import com.youlai.boot.system.model.vo.UserPageVO;
 import com.youlai.boot.system.model.vo.UserProfileVO;
+import com.youlai.boot.system.service.UserImportReader;
 import com.youlai.boot.system.service.UserService;
-import com.youlai.boot.framework.security.token.TokenManager;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -55,7 +55,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class UserController {
 
-    private final TokenManager tokenManager;
+    private final SessionService sessionService;
 
     private final UserService userService;
 
@@ -125,7 +125,7 @@ public class UserController {
         boolean result = userService.updateUserStatus(userId, status);
         // 用户禁用时立即失效其会话
         if (result && StatusEnum.DISABLE.getValue().equals(status)) {
-            tokenManager.invalidateUserSessions(userId);
+            sessionService.revokeUserSessions(userId);
         }
         return Result.judge(result);
     }
@@ -171,6 +171,14 @@ public class UserController {
     @PreAuthorize("@ss.hasPerm('sys:user:import')")
     @Log(module = LogModuleEnum.USER, value = ActionTypeEnum.IMPORT)
     public Result<ExcelResult> importUsers(MultipartFile file) throws IOException {
+        if (file == null || file.isEmpty()) {
+            throw new BusinessException("导入文件不能为空");
+        }
+        String filename = file.getOriginalFilename();
+        String lowerFilename = filename == null ? "" : filename.toLowerCase();
+        if (!lowerFilename.endsWith(".xls") && !lowerFilename.endsWith(".xlsx")) {
+            throw new BusinessException("仅支持 xls、xlsx 格式的导入文件");
+        }
         UserImportReader reader = new UserImportReader();
         ExcelUtils.importExcel(file.getInputStream(), UserImportForm.class, reader);
         return Result.success(reader.getExcelResult());
@@ -213,8 +221,7 @@ public class UserController {
         return Result.judge(result);
     }
 
-
-    @Operation(summary = "当前用户修改密码")
+@Operation(summary = "当前用户修改密码")
     @PutMapping(value = "/password")
     @Log(module = LogModuleEnum.USER, value = ActionTypeEnum.CHANGE_PASSWORD)
     public Result<Void> changeCurrentUserPassword(

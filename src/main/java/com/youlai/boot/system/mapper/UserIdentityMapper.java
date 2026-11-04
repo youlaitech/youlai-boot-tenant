@@ -2,8 +2,8 @@ package com.youlai.boot.system.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.youlai.boot.framework.security.model.SecurityUser;
-import com.youlai.boot.system.model.entity.UserIdentity;
 import com.youlai.boot.system.model.entity.SysUser;
+import com.youlai.boot.system.model.entity.UserIdentity;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;

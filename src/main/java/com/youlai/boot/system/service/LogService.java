@@ -24,8 +24,7 @@ public interface LogService extends IService<SysLog> {
      */
     Page<LogPageVO> getLogPage(LogQuery queryParams);
 
-
-    /**
+/**
      * 获取访问趋势
      *
      * @param startDate 开始时间

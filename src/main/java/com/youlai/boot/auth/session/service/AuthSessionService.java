@@ -1,16 +1,15 @@
 package com.youlai.boot.auth.session.service;
 
-import cn.hutool.core.util.StrUtil;
 import com.youlai.boot.common.exception.BusinessException;
 import com.youlai.boot.common.result.ResultCode;
-import com.youlai.boot.framework.security.model.AuthenticationToken;
 import com.youlai.boot.framework.security.model.SecurityUserDetails;
-import com.youlai.boot.framework.security.token.TokenManager;
-import com.youlai.boot.framework.security.util.SecurityUtils;
+import com.youlai.boot.framework.security.model.TokenPair;
+import com.youlai.boot.framework.security.session.AuthenticatedSession;
+import com.youlai.boot.framework.security.session.SessionService;
+import com.youlai.boot.framework.tenant.TenantContextHolder;
 import com.youlai.boot.system.service.TenantService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
@@ -24,29 +23,20 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class AuthSessionService {
 
-    private final TokenManager tokenManager;
+    private final SessionService sessions;
     private final TenantService tenantService;
 
-    /**
-     * 注销登录
-     */
     public void logout() {
-        String token = SecurityUtils.getAccessToken();
-        if (StrUtil.isNotBlank(token)) {
-            tokenManager.invalidateToken(token);
-            // 清除Security上下文
-            SecurityContextHolder.clearContext();
+        var authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !(authentication.getDetails() instanceof AuthenticatedSession session)) {
+            return;
         }
+        sessions.revokeSession(session.id());
+        SecurityContextHolder.clearContext();
     }
 
-    /**
-     * 刷新令牌
-     *
-     * @param refreshToken 刷新令牌
-     * @return 新的访问令牌
-     */
-    public AuthenticationToken refreshToken(String refreshToken) {
-        return tokenManager.refreshToken(refreshToken);
+    public TokenPair refreshToken(String refreshToken) {
+        return sessions.refresh(refreshToken);
     }
 
     /**
@@ -55,31 +45,44 @@ public class AuthSessionService {
      * @param tenantId 目标租户ID
      * @return 目标租户下的访问令牌
      */
-    public AuthenticationToken switchTenant(Long tenantId) {
+    public TokenPair switchTenant(Long tenantId) {
         if (!tenantService.hasTenantSwitchPermission()) {
             throw new BusinessException("无权限");
         }
 
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        var authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication == null || !(authentication.getPrincipal() instanceof SecurityUserDetails details)) {
             throw new BusinessException(ResultCode.ACCESS_TOKEN_INVALID);
         }
-
         if (!tenantService.canAccessTenant(details.getUserId(), tenantId)) {
             throw new BusinessException("无权限");
         }
 
-        SecurityUserDetails newDetails = new SecurityUserDetails();
-        newDetails.setUserId(details.getUserId());
-        newDetails.setUsername(details.getUsername());
-        newDetails.setDeptId(details.getDeptId());
-        newDetails.setDataScopes(details.getDataScopes());
-        newDetails.setTenantId(tenantId);
-        newDetails.setCanSwitchTenant(details.getCanSwitchTenant());
+        // 会话只读取身份与租户，角色和权限在创建时按目标租户重新装载
+        var target = new SecurityUserDetails();
+        target.setUserId(details.getUserId());
+        target.setTenantId(tenantId);
+        var targetAuthentication = UsernamePasswordAuthenticationToken.authenticated(
+                target, null, details.getAuthorities());
 
-        Authentication newAuth = new UsernamePasswordAuthenticationToken(
-                newDetails, authentication.getCredentials(), authentication.getAuthorities());
-        return tokenManager.generateToken(newAuth);
+        Long previousTenant = TenantContextHolder.getTenantId();
+        TenantContextHolder.setTenantId(tenantId);
+        try {
+            return sessions.create(targetAuthentication);
+        } finally {
+            restoreTenant(previousTenant);
+        }
+    }
+
+    /**
+     * 恢复切换前的租户上下文
+     */
+    private static void restoreTenant(Long tenantId) {
+        if (tenantId == null) {
+            TenantContextHolder.remove();
+        } else {
+            TenantContextHolder.setTenantId(tenantId);
+        }
     }
 
 }

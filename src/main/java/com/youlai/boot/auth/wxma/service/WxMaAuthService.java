@@ -5,18 +5,18 @@ import cn.binarywang.wx.miniapp.bean.WxMaJscode2SessionResult;
 import cn.binarywang.wx.miniapp.bean.WxMaPhoneNumberInfo;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
-import com.youlai.boot.auth.wxma.model.vo.WxMaLoginVO;
-import com.youlai.boot.common.constant.RedisConstants;
-import com.youlai.boot.framework.security.model.AuthenticationToken;
-import com.youlai.boot.framework.security.model.SecurityUserDetails;
-import com.youlai.boot.framework.security.token.TokenManager;
 import com.youlai.boot.auth.wxma.config.WxMaProperties;
 import com.youlai.boot.auth.wxma.exception.MobileNotBoundException;
+import com.youlai.boot.auth.wxma.model.vo.WxMaLoginVO;
 import com.youlai.boot.auth.wxma.token.WxMaAuthenticationToken;
+import com.youlai.boot.common.constant.RedisConstants;
+import com.youlai.boot.framework.security.model.SecurityUserDetails;
+import com.youlai.boot.framework.security.model.TokenPair;
+import com.youlai.boot.framework.security.session.SessionService;
 import com.youlai.boot.system.model.entity.User;
 import com.youlai.boot.system.service.UserIdentityService;
-import com.youlai.boot.system.service.UserService;
 import com.youlai.boot.system.service.UserRoleService;
+import com.youlai.boot.system.service.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -44,7 +44,7 @@ public class WxMaAuthService {
 
     private final WxMaService wxMaService;
     private final AuthenticationManager authenticationManager;
-    private final TokenManager tokenManager;
+    private final SessionService sessionService;
     private final UserService userService;
     private final UserIdentityService userIdentityService;
     private final UserRoleService userRoleService;
@@ -62,21 +62,20 @@ public class WxMaAuthService {
 
         try {
             Authentication authentication = authenticationManager.authenticate(token);
-            AuthenticationToken authToken = tokenManager.generateToken(authentication);
+            TokenPair authToken = sessionService.create(authentication);
             SecurityContextHolder.getContext().setAuthentication(authentication);
             return WxMaLoginVO.builder()
                     .isNewUser(false)
                     .needBindMobile(false)
-                    .accessToken(authToken.getAccessToken())
-                    .refreshToken(authToken.getRefreshToken())
-                    .tokenType(authToken.getTokenType())
-                    .expiresIn(authToken.getExpiresIn())
+                    .accessToken(authToken.accessToken())
+                    .refreshToken(authToken.refreshToken())
+                    .tokenType(authToken.tokenType())
+                    .expiresIn(authToken.expiresIn())
                     .build();
         } catch (MobileNotBoundException e) {
             return WxMaLoginVO.builder()
                     .isNewUser(true)
                     .needBindMobile(true)
-                    .openid(e.getOpenid())
                     .build();
         }
     }
@@ -89,7 +88,7 @@ public class WxMaAuthService {
      * @return 认证令牌
      */
     @Transactional(rollbackFor = Exception.class)
-    public AuthenticationToken phoneLogin(String loginCode, String phoneCode) {
+    public TokenPair phoneLogin(String loginCode, String phoneCode) {
         // 1. 解析微信登录凭证，获取会话信息
         WxMaJscode2SessionResult session = resolveSession(loginCode);
         String openid = session.getOpenid();
@@ -112,13 +111,15 @@ public class WxMaAuthService {
     /**
      * 绑定手机号
      *
-     * @param openid   微信用户唯一标识
+     * @param loginCode 提交绑定前重新获取的微信一次性登录凭证
      * @param mobile   手机号码
      * @param smsCode  短信验证码
      * @return 认证令牌
      */
     @Transactional(rollbackFor = Exception.class)
-    public AuthenticationToken bindMobile(String openid, String mobile, String smsCode) {
+    public TokenPair bindMobile(String loginCode, String mobile, String smsCode) {
+        // OpenID 只从微信接口取得，不能把前端提交的一串 ID 当成身份确认
+        WxMaJscode2SessionResult session = resolveSession(loginCode);
         // 1. 验证短信验证码
         validateSmsCode(mobile, smsCode);
 
@@ -126,18 +127,15 @@ public class WxMaAuthService {
         User user = findOrCreateUser(mobile);
 
         // 3. 绑定微信 openid
-        userIdentityService.bindIdentity(user.getId(), wxMaProperties.getProvider(), openid);
-        userIdentityService.markLogin(wxMaProperties.getProvider(), openid);
+        bindWechatOpenid(user, session);
 
-        log.info("微信小程序绑定手机号成功：mobile={}, openid={}", mobile, openid);
+        log.info("微信小程序绑定手机号成功：userId={}", user.getId());
 
         // 4. 生成认证令牌
         return generateAuthToken(mobile);
     }
 
-    // ==================== 私有方法 ====================
-
-    /**
+/**
      * 解析微信登录凭证，获取会话信息
      */
     private WxMaJscode2SessionResult resolveSession(String loginCode) {
@@ -202,15 +200,10 @@ public class WxMaAuthService {
      * 绑定微信 openid
      */
     private void bindWechatOpenid(User user, WxMaJscode2SessionResult session) {
-        try {
-            String provider = wxMaProperties.getProvider();
-            userIdentityService.bindIdentity(user.getId(), provider, session.getOpenid());
-            cacheSessionKey(session.getOpenid(), session.getSessionKey());
-            userIdentityService.markLogin(provider, session.getOpenid());
-        } catch (Exception e) {
-            // 绑定失败不影响登录
-            log.warn("绑定微信 openid 失败，userId={}, openid={}", user.getId(), session.getOpenid(), e);
-        }
+        // 冲突必须回滚本次用户创建和关联，不能吞掉失败后继续签发令牌
+        userIdentityService.bindIdentity(user.getId(), wxMaProperties.getProvider(), session.getOpenid());
+        cacheSessionKey(session.getOpenid(), session.getSessionKey());
+        userIdentityService.markLogin(wxMaProperties.getProvider(), session.getOpenid());
     }
 
     /**
@@ -245,12 +238,12 @@ public class WxMaAuthService {
     /**
      * 生成认证令牌
      */
-    private AuthenticationToken generateAuthToken(String mobile) {
+    private TokenPair generateAuthToken(String mobile) {
         SecurityUserDetails userDetails = new SecurityUserDetails(userService.getAuthInfoByMobile(mobile));
         Authentication authentication = new UsernamePasswordAuthenticationToken(
                 userDetails, null, userDetails.getAuthorities()
         );
-        AuthenticationToken authToken = tokenManager.generateToken(authentication);
+        TokenPair authToken = sessionService.create(authentication);
         SecurityContextHolder.getContext().setAuthentication(authentication);
         return authToken;
     }

@@ -7,10 +7,10 @@ import com.youlai.boot.framework.security.util.SecurityUtils;
 import com.youlai.boot.framework.tenant.TenantContextHolder;
 import com.youlai.boot.system.mapper.LogMapper;
 import com.youlai.boot.system.model.dto.VisitCountDTO;
-import com.youlai.boot.system.model.vo.VisitOverviewVO;
 import com.youlai.boot.system.model.entity.SysLog;
 import com.youlai.boot.system.model.query.LogQuery;
 import com.youlai.boot.system.model.vo.LogPageVO;
+import com.youlai.boot.system.model.vo.VisitOverviewVO;
 import com.youlai.boot.system.model.vo.VisitTrendVO;
 import com.youlai.boot.system.service.LogService;
 import org.springframework.stereotype.Service;
@@ -55,7 +55,6 @@ public class LogServiceImpl extends ServiceImpl<LogMapper, SysLog>
         VisitTrendVO visitTrend = new VisitTrendVO();
         List<String> dates = new ArrayList<>();
 
-        // 获取日期范围内的日期
         while (!startDate.isAfter(endDate)) {
             dates.add(startDate.toString());
             startDate = startDate.plusDays(1);

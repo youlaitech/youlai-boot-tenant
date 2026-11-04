@@ -19,7 +19,6 @@ public class RoleDataScope implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    // 角色编码
     private String roleCode;
 
     // 数据权限范围

@@ -39,7 +39,6 @@ public class UserExportDTO {
     @DateTimeFormat("yyyy/MM/dd HH:mm:ss")
     private LocalDateTime createTime;
 
-
 }
 
  

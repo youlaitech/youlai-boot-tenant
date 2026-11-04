@@ -2,13 +2,13 @@ package com.youlai.boot.module.form.controller;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.youlai.boot.common.annotation.Log;
-import com.youlai.boot.framework.web.repeatsubmit.RepeatSubmit;
 import com.youlai.boot.common.enums.ActionTypeEnum;
 import com.youlai.boot.common.enums.LogModuleEnum;
-import com.youlai.boot.common.result.PageResult;
-import com.youlai.boot.common.result.Result;
 import com.youlai.boot.common.exception.BusinessException;
 import com.youlai.boot.common.model.Option;
+import com.youlai.boot.common.result.PageResult;
+import com.youlai.boot.common.result.Result;
+import com.youlai.boot.framework.web.repeatsubmit.RepeatSubmit;
 import com.youlai.boot.framework.web.util.IPUtils;
 import com.youlai.boot.module.form.model.form.FormAiGenerateForm;
 import com.youlai.boot.module.form.model.form.FormDefinitionForm;
@@ -138,9 +138,7 @@ public class FormController {
         return Result.success(renderVO);
     }
 
-    //---------------------------------------------------
     // 表单菜单相关接口（发布向导）
-    //---------------------------------------------------
     @Operation(summary = "获取表单菜单配置（向导回显）")
     @GetMapping("/{formId}/menu")
     public Result<FormMenuVO> getFormMenu(
@@ -163,9 +161,7 @@ public class FormController {
         return Result.judge(result);
     }
 
-    //---------------------------------------------------
     // 公开表单相关接口（匿名，Security 白名单 + Service 校验 is_public + IP 限流）
-    //---------------------------------------------------
     @Operation(summary = "获取公开表单渲染规则（匿名）")
     @GetMapping("/public/{formKey}/render")
     public Result<FormRenderVO> getPublicFormRender(
@@ -187,9 +183,7 @@ public class FormController {
         return Result.judge(result);
     }
 
-    //---------------------------------------------------
     // 表单数据相关接口
-    //---------------------------------------------------
     @Operation(summary = "表单数据分页列表")
     @GetMapping("/{formKey}/data")
     @PreAuthorize("@ss.hasPerm('form:data:list')")
@@ -241,9 +235,7 @@ public class FormController {
         return Result.success();
     }
 
-    //---------------------------------------------------
     // AI 辅助接口（未开启 AI 时调用返回业务异常）
-    //---------------------------------------------------
 
     @Operation(summary = "AI 生成表单规则")
     @PostMapping("/ai-generate")

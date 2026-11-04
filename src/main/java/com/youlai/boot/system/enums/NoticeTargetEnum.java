@@ -17,7 +17,6 @@ public enum NoticeTargetEnum implements IBaseEnum<Integer> {
     ALL(1, "全体"),
     SPECIFIED(2, "指定");
 
-
     private final Integer value;
 
     private final String label;

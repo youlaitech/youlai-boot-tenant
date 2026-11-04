@@ -1,6 +1,5 @@
 package com.youlai.boot.system.service;
 
-
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.youlai.boot.system.model.entity.RoleMenu;
 
@@ -23,8 +22,7 @@ public interface RoleMenuService extends IService<RoleMenu> {
      */
     List<Long> listMenuIdsByRoleId(Long roleId);
 
-
-    /**
+/**
      * 刷新权限缓存(所有角色)
      */
     void refreshRolePermsCache();

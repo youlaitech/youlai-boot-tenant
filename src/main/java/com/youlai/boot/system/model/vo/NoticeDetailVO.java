@@ -41,5 +41,3 @@ public class NoticeDetailVO {
     private LocalDateTime publishTime;
 }
 
-
- 

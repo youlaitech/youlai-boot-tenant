@@ -1,6 +1,5 @@
 package com.youlai.boot.common.base;
 
-
 import cn.hutool.core.util.ObjectUtil;
 
 import java.util.EnumSet;
@@ -59,8 +58,7 @@ public interface IBaseEnum<T> {
         return label;
     }
 
-
-    /**
+/**
      * 根据文本标签获取值
      *
      * @param label
@@ -83,6 +81,5 @@ public interface IBaseEnum<T> {
         }
         return value;
     }
-
 
 }

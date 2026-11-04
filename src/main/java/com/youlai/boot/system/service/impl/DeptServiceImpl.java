@@ -6,6 +6,9 @@ import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.youlai.boot.common.constant.SystemConstants;
+import com.youlai.boot.common.enums.StatusEnum;
+import com.youlai.boot.common.model.Option;
 import com.youlai.boot.framework.security.util.SecurityUtils;
 import com.youlai.boot.system.converter.DeptConverter;
 import com.youlai.boot.system.mapper.DeptMapper;
@@ -13,9 +16,6 @@ import com.youlai.boot.system.model.entity.Dept;
 import com.youlai.boot.system.model.form.DeptForm;
 import com.youlai.boot.system.model.query.DeptQuery;
 import com.youlai.boot.system.model.vo.DeptVO;
-import com.youlai.boot.common.constant.SystemConstants;
-import com.youlai.boot.common.enums.StatusEnum;
-import com.youlai.boot.common.model.Option;
 import com.youlai.boot.system.service.DeptService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -42,11 +42,9 @@ public class DeptServiceImpl extends ServiceImpl<DeptMapper, Dept> implements De
      */
     @Override
     public List<DeptVO> getDeptList(DeptQuery queryParams) {
-        // 查询参数
         String keywords = queryParams.getKeywords();
         Integer status = queryParams.getStatus();
 
-        // 查询数据
         List<Dept> deptList = this.list(
                 new LambdaQueryWrapper<Dept>()
                         .like(StrUtil.isNotBlank(keywords), Dept::getName, keywords)
@@ -58,18 +56,15 @@ public class DeptServiceImpl extends ServiceImpl<DeptMapper, Dept> implements De
             return Collections.EMPTY_LIST;
         }
 
-        // 获取所有部门ID
         Set<Long> deptIds = deptList.stream()
                 .map(Dept::getId)
                 .collect(Collectors.toSet());
-        // 获取父节点ID
         Set<Long> parentIds = deptList.stream()
                 .map(Dept::getParentId)
                 .collect(Collectors.toSet());
         // 获取根节点ID（递归的起点），即父节点ID中不包含在部门ID中的节点，注意这里不能拿顶级部门 O 作为根节点，因为部门筛选的时候 O 会被过滤掉
         List<Long> rootIds = CollectionUtil.subtractToList(parentIds, deptIds);
 
-        // 递归生成部门树形列表
         return rootIds.stream()
                 .flatMap(rootId -> recurDeptList(rootId, deptList).stream())
                 .toList();
@@ -120,7 +115,6 @@ public class DeptServiceImpl extends ServiceImpl<DeptMapper, Dept> implements De
 
         List<Long> rootIds = CollectionUtil.subtractToList(parentIds, deptIds);
 
-        // 递归生成部门树形列表
         return rootIds.stream()
                 .flatMap(rootId -> recurDeptTreeOptions(rootId, deptList).stream())
                 .toList();
@@ -156,8 +150,7 @@ public class DeptServiceImpl extends ServiceImpl<DeptMapper, Dept> implements De
         return entity.getId();
     }
 
-
-    /**
+/**
      * 获取部门表单
      *
      * @param deptId 部门ID
@@ -169,8 +162,7 @@ public class DeptServiceImpl extends ServiceImpl<DeptMapper, Dept> implements De
         return deptConverter.toForm(entity);
     }
 
-
-    /**
+/**
      * 更新部门
      *
      * @param deptId   部门ID
@@ -187,8 +179,7 @@ public class DeptServiceImpl extends ServiceImpl<DeptMapper, Dept> implements De
         );
         Assert.isTrue(count == 0, "部门编号已存在");
 
-
-        // form->entity
+// form->entity
         Dept entity = deptConverter.toEntity(formData);
         entity.setId(deptId);
 
@@ -224,8 +215,7 @@ public class DeptServiceImpl extends ServiceImpl<DeptMapper, Dept> implements De
                 .collect(Collectors.toList());
     }
 
-
-    /**
+/**
      * 删除部门
      *
      * @param ids 部门ID，多个以英文逗号,拼接字符串
@@ -233,7 +223,6 @@ public class DeptServiceImpl extends ServiceImpl<DeptMapper, Dept> implements De
      */
     @Override
     public boolean deleteByIds(String ids) {
-        // 删除部门及子部门
         if (StrUtil.isNotBlank(ids)) {
             String[] menuIds = ids.split(",");
             for (String deptId : menuIds) {
@@ -250,8 +239,7 @@ public class DeptServiceImpl extends ServiceImpl<DeptMapper, Dept> implements De
         return true;
     }
 
-
-    /**
+/**
      * 部门路径生成
      *
      * @param parentId 父ID

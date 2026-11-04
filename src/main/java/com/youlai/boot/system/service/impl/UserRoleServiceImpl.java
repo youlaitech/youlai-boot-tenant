@@ -3,7 +3,7 @@ package com.youlai.boot.system.service.impl;
 import cn.hutool.core.collection.CollectionUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.youlai.boot.framework.security.token.TokenManager;
+import com.youlai.boot.framework.security.session.SessionService;
 import com.youlai.boot.system.mapper.UserRoleMapper;
 import com.youlai.boot.system.model.entity.UserRole;
 import com.youlai.boot.system.service.UserRoleService;
@@ -25,7 +25,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class UserRoleServiceImpl extends ServiceImpl<UserRoleMapper, UserRole> implements UserRoleService {
 
-    private final TokenManager tokenManager;
+    private final SessionService sessionService;
 
     /**
      * 保存用户角色
@@ -40,7 +40,6 @@ public class UserRoleServiceImpl extends ServiceImpl<UserRoleMapper, UserRole> i
             return;
         }
 
-        // 获取现有角色
         List<Long> userRoleIds = this.list(new LambdaQueryWrapper<UserRole>()
                         .select(UserRole::getRoleId)
                         .eq(UserRole::getUserId, userId))
@@ -68,7 +67,6 @@ public class UserRoleServiceImpl extends ServiceImpl<UserRoleMapper, UserRole> i
                     .collect(Collectors.toList()));
         }
 
-        // 删除废弃角色
         if (!removedRoles.isEmpty()) {
             this.remove(new LambdaQueryWrapper<UserRole>()
                     .eq(UserRole::getUserId, userId)
@@ -77,7 +75,7 @@ public class UserRoleServiceImpl extends ServiceImpl<UserRoleMapper, UserRole> i
 
         // 当权限变更时清除被修改用户的登录态
         if (rolesChanged) {
-            tokenManager.invalidateUserSessions(userId);
+            sessionService.revokeUserSessions(userId);
         }
     }
 

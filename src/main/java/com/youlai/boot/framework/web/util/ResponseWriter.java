@@ -60,6 +60,7 @@ public final class ResponseWriter {
 
     private static int mapHttpStatus(ResultCode resultCode) {
         return switch (resultCode) {
+            case AUTH_SERVICE_UNAVAILABLE -> HttpStatus.SERVICE_UNAVAILABLE.value();
             case ACCESS_UNAUTHORIZED,
                  ACCESS_TOKEN_INVALID,
                  REFRESH_TOKEN_INVALID -> HttpStatus.UNAUTHORIZED.value();

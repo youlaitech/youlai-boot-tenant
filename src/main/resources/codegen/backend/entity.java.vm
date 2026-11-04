@@ -1,7 +1,9 @@
 package ${packageName}.${moduleName}.${subpackageName};
 
-import lombok.Getter;
-import lombok.Setter;
+import com.baomidou.mybatisplus.annotation.FieldFill;
+import com.baomidou.mybatisplus.annotation.TableField;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
 #if(${hasLocalDateTime})
 import java.time.LocalDateTime;
 #end
@@ -17,8 +19,8 @@ import ${packageName}.common.base.BaseEntity;
  * @author ${author}
  * @since ${date}
  */
-@Getter
-@Setter
+@Data
+@EqualsAndHashCode(callSuper = true)
 @TableName("${tableName}")
 public class ${entityName} extends BaseEntity {
 
@@ -30,6 +32,11 @@ public class ${entityName} extends BaseEntity {
     /**
      * ${fieldConfig.fieldComment}
      */
+        #end
+        #if($fieldConfig.fieldName == "createBy")
+    @TableField(fill = FieldFill.INSERT)
+        #elseif($fieldConfig.fieldName == "updateBy")
+    @TableField(fill = FieldFill.INSERT_UPDATE)
         #end
     private ${fieldConfig.fieldType} ${fieldConfig.fieldName};
     #end

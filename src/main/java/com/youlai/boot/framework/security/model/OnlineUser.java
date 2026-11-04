@@ -22,13 +22,11 @@ public class OnlineUser implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    // 用户ID
     private Long userId;
 
     // 用户名
     private String username;
 
-    // 部门ID
     private Long deptId;
 
     // 数据权限列表
