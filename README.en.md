@@ -1,46 +1,29 @@
 <div align="center">
 
+# <img alt="youlai-boot" width="40" height="40" src="./docs/images/logo/logo.png" align="center"> youlai-boot-tenant
 
+**Java 17 + Spring Boot 4.0.5 Multi-Tenant Enterprise-Grade Permission Management Backend**
 
-# <img alt="youlai-boot" width="28" valign="middle" src="./docs/images/logo/logo.png"> youlai-boot-tenant
-
-
-
-**Multi-tenant enterprise-grade permission management backend based on Spring Boot**
-
-
+<br>
 
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.0.5-6DB33F?logo=spring-boot)](https://spring.io/projects/spring-boot)
-
 [![JDK](https://img.shields.io/badge/JDK-17%2B-007396?logo=openjdk)](https://openjdk.org/)
-
 [![Multi-tenancy](https://img.shields.io/badge/Multi--tenancy-SaaS-blue)](#)
-
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue?logo=apache)](LICENSE)
-
 [![Gitee Star](https://gitee.com/youlaiorg/youlai-boot-tenant/badge/star.svg)](https://gitee.com/youlaiorg/youlai-boot-tenant/stargazers)
-
-
 
 </div>
 
-
-
-![](./docs/images/rainbow.png "rainbow.png")
-
-
+<p align="center"><img src="./docs/images/rainbow.png" alt="rainbow"></p>
 
 <div align="center">
 
-
-
-[🖥️ Live Preview](https://vue.youlai.tech) | [📱 Mobile Preview](https://app.youlai.tech) | [📖 Documentation](https://www.youlai.tech/docs/server/spring-boot/)
-
-
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-2D8CF0?style=for-the-badge\&logo=google-chrome\&logoColor=white)](https://admin.youlai.tech)
+[![Mobile Demo](https://img.shields.io/badge/Mobile%20Demo-19BE6B?style=for-the-badge\&logo=android\&logoColor=white)](https://app.youlai.tech)
+[![Documentation](https://img.shields.io/badge/Documentation-8B5CF6?style=for-the-badge\&logo=gitbook\&logoColor=white)](https://www.youlai.tech/docs/server/spring-boot/)
+[![简体中文](https://img.shields.io/badge/简体中文-00B4D8?style=for-the-badge\&logo=google-translate\&logoColor=white)](./README.md)
 
 </div>
-
-
 
 ## Introduction
 
@@ -340,7 +323,7 @@ Development creates engine tables on startup; production needs them created firs
 
 | 📖 Full docs site | [www.youlai.tech](https://www.youlai.tech/) |
 
-| 🖥️ PC live preview | [vue.youlai.tech](https://vue.youlai.tech) |
+| 🖥️ PC live preview | [admin.youlai.tech](https://admin.youlai.tech) |
 
 | 📱 Mobile live preview | [app.youlai.tech](https://app.youlai.tech) |
 
