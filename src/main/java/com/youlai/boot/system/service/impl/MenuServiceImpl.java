@@ -68,7 +68,7 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements Me
 
     private final TenantService tenantService;
 
-/**
+    /**
      * 菜单列表
      *
      * @param queryParams {@link MenuQuery}
@@ -562,7 +562,7 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements Me
         }
     }
 
-/**
+    /**
      * 修改菜单显示状态
      *
      * @param menuId  菜单ID

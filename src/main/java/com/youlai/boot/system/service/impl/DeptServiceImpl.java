@@ -22,6 +22,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -150,7 +151,7 @@ public class DeptServiceImpl extends ServiceImpl<DeptMapper, Dept> implements De
         return entity.getId();
     }
 
-/**
+    /**
      * 获取部门表单
      *
      * @param deptId 部门ID
@@ -162,7 +163,7 @@ public class DeptServiceImpl extends ServiceImpl<DeptMapper, Dept> implements De
         return deptConverter.toForm(entity);
     }
 
-/**
+    /**
      * 更新部门
      *
      * @param deptId   部门ID
@@ -171,7 +172,6 @@ public class DeptServiceImpl extends ServiceImpl<DeptMapper, Dept> implements De
      */
     @Override
     public Long updateDept(Long deptId, DeptForm formData) {
-        // 校验部门名称/部门编号是否存在
         String code = formData.getCode();
         long count = this.count(new LambdaQueryWrapper<Dept>()
                 .ne(Dept::getId, deptId)
@@ -179,18 +179,27 @@ public class DeptServiceImpl extends ServiceImpl<DeptMapper, Dept> implements De
         );
         Assert.isTrue(count == 0, "部门编号已存在");
 
-// form->entity
+        Long parentId = formData.getParentId();
+        Assert.isFalse(Objects.equals(deptId, parentId), "上级部门不能为自己");
+
+        Dept current = this.getOne(new LambdaQueryWrapper<Dept>()
+                .eq(Dept::getId, deptId)
+                .select(Dept::getParentId));
+        Assert.notNull(current, "部门不存在");
+        if (!Objects.equals(current.getParentId(), parentId)) {
+            List<Long> childrenIds = this.list(new LambdaQueryWrapper<Dept>()
+                            .apply("FIND_IN_SET({0}, tree_path)", deptId)
+                            .select(Dept::getId))
+                    .stream().map(Dept::getId).toList();
+            Assert.isFalse(childrenIds.contains(parentId), "上级部门不能为当前子部门");
+        }
+
         Dept entity = deptConverter.toEntity(formData);
         entity.setId(deptId);
+        entity.setTreePath(generateDeptTreePath(parentId));
 
-        // 生成部门路径(tree_path)，格式：父节点tree_path + , + 父节点ID，用于删除部门时级联删除子部门
-        String treePath = generateDeptTreePath(formData.getParentId());
-        entity.setTreePath(treePath);
-
-        // 保存部门并返回部门ID
         boolean result = this.updateById(entity);
         Assert.isTrue(result, "部门更新失败");
-
         return entity.getId();
     }
 
@@ -215,7 +224,7 @@ public class DeptServiceImpl extends ServiceImpl<DeptMapper, Dept> implements De
                 .collect(Collectors.toList());
     }
 
-/**
+    /**
      * 删除部门
      *
      * @param ids 部门ID，多个以英文逗号,拼接字符串
@@ -239,7 +248,7 @@ public class DeptServiceImpl extends ServiceImpl<DeptMapper, Dept> implements De
         return true;
     }
 
-/**
+    /**
      * 部门路径生成
      *
      * @param parentId 父ID

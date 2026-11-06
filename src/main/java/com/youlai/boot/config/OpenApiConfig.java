@@ -66,7 +66,7 @@ public class OpenApiConfig {
                 );
     }
 
-/**
+    /**
      * 全局自定义扩展
      */
     @Bean

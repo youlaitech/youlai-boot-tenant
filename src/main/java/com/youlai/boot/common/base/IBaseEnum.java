@@ -58,7 +58,7 @@ public interface IBaseEnum<T> {
         return label;
     }
 
-/**
+    /**
      * 根据文本标签获取值
      *
      * @param label

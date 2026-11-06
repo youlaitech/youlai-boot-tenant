@@ -37,7 +37,7 @@ public interface UserService extends IService<User> {
      */
     UserForm getUserFormData(Long userId);
 
-/**
+    /**
      * 新增用户
      *
      * @param userForm 用户表单对象
@@ -63,7 +63,7 @@ public interface UserService extends IService<User> {
      */
     boolean updateUserStatus(Long userId, Integer status);
 
-/**
+    /**
      * 删除用户
      *
      * @param idsStr 用户ID，多个以英文逗号(,)分割
@@ -71,7 +71,7 @@ public interface UserService extends IService<User> {
      */
     boolean deleteUsers(String idsStr);
 
-/**
+    /**
      * 获取用户认证信息
      *
      * @param username 用户名
@@ -96,7 +96,7 @@ public interface UserService extends IService<User> {
      */
     List<User> listUsersByUsernameAcrossAllTenants(String username);
 
-/**
+    /**
      * 获取导出用户列表
      *
      * @param queryParams 查询参数
@@ -104,7 +104,7 @@ public interface UserService extends IService<User> {
      */
     List<UserExportVO> listExportUsers(UserQuery queryParams);
 
-/**
+    /**
      * 获取登录用户信息
      *
      * @return {@link CurrentUserVO} 登录用户信息

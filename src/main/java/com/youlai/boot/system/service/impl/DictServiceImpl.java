@@ -67,7 +67,7 @@ public class DictServiceImpl extends ServiceImpl<DictMapper, Dict> implements Di
                 .toList();
     }
 
-/**
+    /**
      * 新增字典
      *
      * @param dictForm 字典表单数据
@@ -93,7 +93,7 @@ public class DictServiceImpl extends ServiceImpl<DictMapper, Dict> implements Di
         return saved;
     }
 
-/**
+    /**
      * 获取字典表单详情
      *
      * @param id 字典ID

@@ -135,7 +135,7 @@ public class WxMaAuthService {
         return generateAuthToken(mobile);
     }
 
-/**
+    /**
      * 解析微信登录凭证，获取会话信息
      */
     private WxMaJscode2SessionResult resolveSession(String loginCode) {

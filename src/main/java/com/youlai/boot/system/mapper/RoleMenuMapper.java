@@ -30,7 +30,7 @@ public interface RoleMenuMapper extends BaseMapper<RoleMenu> {
      */
     List<RolePermsDTO> getRolePermsList(String roleCode);
 
-/**
+    /**
      * 获取角色权限集合
      *
      * @param roles
