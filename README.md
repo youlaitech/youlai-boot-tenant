@@ -1,6 +1,6 @@
 <div align="center">
 
-# <img alt="youlai-boot" width="40" height="40" src="./docs/images/logo/logo.png" align="center"> youlai-boot-tenant
+# <img alt="youlai-boot" width="40" height="40" src="./docs/images/logo/logo.png" valign="middle"> youlai-boot <img alt="多租户版" src="https://img.shields.io/badge/%E5%A4%9A%E7%A7%9F%E6%88%B7-%E7%89%88-orange?style=flat-square">
 
 **Java 17 + Spring Boot 4.0.5 多租户企业级权限管理系统后端**
 

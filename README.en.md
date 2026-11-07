@@ -1,6 +1,6 @@
 <div align="center">
 
-# <img alt="youlai-boot" width="40" height="40" src="./docs/images/logo/logo.png" align="center"> youlai-boot-tenant
+# <img alt="youlai-boot" width="40" height="40" src="./docs/images/logo/logo.png" valign="middle"> youlai-boot <img alt="Multi-Tenant Edition" src="https://img.shields.io/badge/Multi--Tenant-Edition-orange?style=flat-square">
 
 **Java 17 + Spring Boot 4.0.5 Multi-Tenant Enterprise-Grade Permission Management Backend**
 
