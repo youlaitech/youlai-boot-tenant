@@ -209,11 +209,10 @@ INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_n
 INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (20502, 205, '0,2,205', '字典新增', 'B', NULL, '', NULL, 'sys:dict:create', NULL, 1, 2, '', NULL, now(), now(), NULL);
 INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (20503, 205, '0,2,205', '字典编辑', 'B', NULL, '', NULL, 'sys:dict:update', NULL, 1, 3, '', NULL, now(), now(), NULL);
 INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (20504, 205, '0,2,205', '字典删除', 'B', NULL, '', NULL, 'sys:dict:delete', NULL, 1, 4, '', NULL, now(), now(), NULL);
-INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (206, 2, '0,2', '字典项', 'M', 'DictItem', 'dict-item', 'system/dict/dict-item', NULL, 1, 0, 6, '', NULL, now(), now(), NULL);
-INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (20601, 206, '0,2,206', '字典项查询', 'B', NULL, '', NULL, 'sys:dict-item:list', NULL, 1, 1, '', NULL, now(), now(), NULL);
-INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (20602, 206, '0,2,206', '字典项新增', 'B', NULL, '', NULL, 'sys:dict-item:create', NULL, 1, 2, '', NULL, now(), now(), NULL);
-INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (20603, 206, '0,2,206', '字典项编辑', 'B', NULL, '', NULL, 'sys:dict-item:update', NULL, 1, 3, '', NULL, now(), now(), NULL);
-INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (20604, 206, '0,2,206', '字典项删除', 'B', NULL, '', NULL, 'sys:dict-item:delete', NULL, 1, 4, '', NULL, now(), now(), NULL);
+INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (20505, 205, '0,2,205', '字典项查询', 'B', NULL, '', NULL, 'sys:dict-item:list', NULL, 1, 5, '', NULL, now(), now(), NULL);
+INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (20506, 205, '0,2,205', '字典项新增', 'B', NULL, '', NULL, 'sys:dict-item:create', NULL, 1, 6, '', NULL, now(), now(), NULL);
+INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (20507, 205, '0,2,205', '字典项编辑', 'B', NULL, '', NULL, 'sys:dict-item:update', NULL, 1, 7, '', NULL, now(), now(), NULL);
+INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (20508, 205, '0,2,205', '字典项删除', 'B', NULL, '', NULL, 'sys:dict-item:delete', NULL, 1, 8, '', NULL, now(), now(), NULL);
 INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (207, 2, '0,2', '系统日志', 'M', 'Log', 'log', 'system/log/index', NULL, 1, 1, 7, 'document', NULL, now(), now(), NULL);
 INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (20701, 207, '0,2,207', '日志查询', 'B', NULL, '', NULL, 'sys:log:list', NULL, 1, 1, '', NULL, now(), now(), NULL);
 INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (208, 2, '0,2', '系统配置', 'M', 'Config', 'config', 'system/config/index', NULL, 1, 1, 8, 'setting', NULL, now(), now(), NULL);
@@ -430,7 +429,7 @@ INSERT INTO `sys_role_menu` VALUES (1, 201, 0), (1, 20101, 0), (1, 20102, 0), (1
 INSERT INTO `sys_role_menu` VALUES (1, 202, 0), (1, 20201, 0), (1, 20202, 0), (1, 20203, 0), (1, 20204, 0), (1, 20205, 0);
 INSERT INTO `sys_role_menu` VALUES (1, 204, 0), (1, 20401, 0), (1, 20402, 0), (1, 20403, 0), (1, 20404, 0);
 INSERT INTO `sys_role_menu` VALUES (1, 205, 0), (1, 20501, 0), (1, 20502, 0), (1, 20503, 0), (1, 20504, 0);
-INSERT INTO `sys_role_menu` VALUES (1, 206, 0), (1, 20601, 0), (1, 20602, 0), (1, 20603, 0), (1, 20604, 0);
+INSERT INTO `sys_role_menu` VALUES (1, 20505, 0), (1, 20506, 0), (1, 20507, 0), (1, 20508, 0);
 INSERT INTO `sys_role_menu` VALUES (1, 207, 0);
 INSERT INTO `sys_role_menu` VALUES (1, 209, 0), (1, 20901, 0), (1, 20902, 0), (1, 20903, 0), (1, 20904, 0), (1, 20905, 0), (1, 20906, 0);
 -- 代码生成
@@ -457,7 +456,7 @@ INSERT INTO `sys_role_menu` VALUES (2, 1, 0), (2, 2, 0), (2, 3, 0), (2, 4, 0), (
  INSERT INTO `sys_role_menu` VALUES (2, 203, 0), (2, 20301, 0), (2, 20302, 0), (2, 20303, 0), (2, 20304, 0);
  INSERT INTO `sys_role_menu` VALUES (2, 204, 0), (2, 20401, 0), (2, 20402, 0), (2, 20403, 0), (2, 20404, 0);
  INSERT INTO `sys_role_menu` VALUES (2, 205, 0), (2, 20501, 0), (2, 20502, 0), (2, 20503, 0), (2, 20504, 0);
-INSERT INTO `sys_role_menu` VALUES (2, 206, 0), (2, 20601, 0), (2, 20602, 0), (2, 20603, 0), (2, 20604, 0);
+INSERT INTO `sys_role_menu` VALUES (2, 20505, 0), (2, 20506, 0), (2, 20507, 0), (2, 20508, 0);
 INSERT INTO `sys_role_menu` VALUES (2, 207, 0);
 INSERT INTO `sys_role_menu` VALUES (2, 208, 0), (2, 20801, 0), (2, 20802, 0), (2, 20803, 0), (2, 20804, 0), (2, 20805, 0);
 INSERT INTO `sys_role_menu` VALUES (2, 209, 0), (2, 20901, 0), (2, 20902, 0), (2, 20903, 0), (2, 20904, 0), (2, 20905, 0), (2, 20906, 0);
@@ -491,7 +490,7 @@ INSERT INTO `sys_role_menu` VALUES (13, 201, 1), (13, 20101, 1), (13, 20102, 1),
 INSERT INTO `sys_role_menu` VALUES (13, 202, 1), (13, 20201, 1), (13, 20202, 1), (13, 20203, 1), (13, 20204, 1), (13, 20205, 1);
 INSERT INTO `sys_role_menu` VALUES (13, 204, 1), (13, 20401, 1), (13, 20402, 1), (13, 20403, 1), (13, 20404, 1);
 INSERT INTO `sys_role_menu` VALUES (13, 205, 1), (13, 20501, 1), (13, 20502, 1), (13, 20503, 1), (13, 20504, 1);
-INSERT INTO `sys_role_menu` VALUES (13, 206, 1), (13, 20601, 1), (13, 20602, 1), (13, 20603, 1), (13, 20604, 1);
+INSERT INTO `sys_role_menu` VALUES (13, 20505, 1), (13, 20506, 1), (13, 20507, 1), (13, 20508, 1);
 INSERT INTO `sys_role_menu` VALUES (13, 207, 1);
 INSERT INTO `sys_role_menu` VALUES (13, 209, 1), (13, 20901, 1), (13, 20902, 1), (13, 20903, 1), (13, 20904, 1), (13, 20905, 1), (13, 20906, 1);
 -- 代码生成
