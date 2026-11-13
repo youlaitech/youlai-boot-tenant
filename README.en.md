@@ -47,7 +47,7 @@
 
 - 📦 **Complete modules** — users, roles, menus, departments, dictionaries, files, scheduled tasks, message center, operation logs
 
-- 🔌 **Real-time communication** — SSE push: online user count, dictionary sync, notification broadcast
+- 🔌 **Real-time communication** — WebSocket push: online user count, dictionary sync, notification broadcast
 
 
 
@@ -225,7 +225,7 @@ youlai-boot-tenant/
 
 │   │   └── web/                     # Global exception / CORS / rate limit
 
-│   ├── message/                     # SSE push
+│   ├── message/                     # Realtime push
 
 │   └── system/                      # Business (user/role/menu/dept)
 
