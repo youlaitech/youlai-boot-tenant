@@ -147,9 +147,10 @@ public class TenantController {
         return Result.success();
     }
 
-    @Operation(summary = "切换租户")
-    @PostMapping("/{tenantId}/switch")
-    public Result<TenantVO> switchTenant(
+    @Operation(summary = "获取租户详情")
+    @GetMapping("/{tenantId}")
+    @PreAuthorize("@ss.hasPerm('sys:tenant:switch')")
+    public Result<TenantVO> getTenant(
             @Parameter(description = "租户ID") @PathVariable Long tenantId
     ) {
         Long userId = SecurityUtils.getUserId();
@@ -166,7 +167,6 @@ public class TenantController {
             return Result.failed("租户已禁用");
         }
 
-        TenantContextHolder.setTenantId(tenantId);
         return Result.success(tenant);
     }
 }
