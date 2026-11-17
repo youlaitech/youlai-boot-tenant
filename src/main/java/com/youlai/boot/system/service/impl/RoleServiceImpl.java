@@ -6,7 +6,7 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import com.youlai.boot.common.constant.SystemConstants;
 import com.youlai.boot.common.enums.DataScopeEnum;
 import com.youlai.boot.common.exception.BusinessException;
@@ -24,6 +24,7 @@ import com.youlai.boot.system.model.vo.RolePageVO;
 import com.youlai.boot.system.service.RoleDeptService;
 import com.youlai.boot.system.service.RoleMenuService;
 import com.youlai.boot.system.service.RoleService;
+import com.youlai.boot.system.service.TenantMenuService;
 import com.youlai.boot.system.service.UserRoleService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
@@ -31,6 +32,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -49,6 +51,8 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
     private final UserRoleService userRoleService;
     private final SessionService sessionService;
     private final RoleConverter roleConverter;
+
+    private final TenantMenuService tenantMenuService;
 
     /**
      * 角色分页列表
@@ -286,12 +290,23 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
         if (role == null) {
             throw new BusinessException("角色不存在");
         }
+        Long tenantId = role.getTenantId();
+        // 租户内的角色只能授予已分配给本租户的菜单，防止越权
+        if (CollectionUtil.isNotEmpty(menuIds) && tenantId != null
+                && !SystemConstants.DEFAULT_TENANT_ID.equals(tenantId)) {
+            Set<Long> allowedMenuIds = new HashSet<>(tenantMenuService.listMenuIdsByTenant(tenantId));
+            List<Long> invalidMenuIds = menuIds.stream()
+                    .filter(menuId -> !allowedMenuIds.contains(menuId))
+                    .toList();
+            if (CollectionUtil.isNotEmpty(invalidMenuIds)) {
+                throw new BusinessException("存在未分配给当前租户的菜单");
+            }
+        }
         roleMenuService.remove(
                 new LambdaQueryWrapper<RoleMenu>()
                         .eq(RoleMenu::getRoleId, roleId)
         );
         if (CollectionUtil.isNotEmpty(menuIds)) {
-            Long tenantId = role.getTenantId();
             List<RoleMenu> roleMenus = menuIds
                     .stream()
                     .map(menuId -> new RoleMenu(roleId, menuId, tenantId))

@@ -2,7 +2,7 @@ package com.youlai.boot.system.service.impl;
 
 import cn.hutool.core.collection.CollectionUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import com.youlai.boot.framework.tenant.TenantContextHolder;
 import com.youlai.boot.system.mapper.TenantMapper;
 import com.youlai.boot.system.mapper.TenantMenuMapper;
@@ -39,13 +39,21 @@ public class TenantMenuServiceImpl extends ServiceImpl<TenantMenuMapper, TenantM
         if (tenantId == null) {
             return List.of();
         }
-        return this.list(new LambdaQueryWrapper<TenantMenu>()
-                        .select(TenantMenu::getMenuId)
-                        .eq(TenantMenu::getTenantId, tenantId))
-                .stream()
-                .map(TenantMenu::getMenuId)
-                .filter(Objects::nonNull)
-                .collect(Collectors.toList());
+        // tenant_id 条件由参数显式指定，查询需绕开当前请求的租户上下文
+        // （平台管理员在租户 0 上下文下查租户菜单，拦截器会拼 tenant_id=0 导致结果为空）
+        boolean ignoreTenantBefore = TenantContextHolder.isIgnoreTenant();
+        try {
+            TenantContextHolder.setIgnoreTenant(true);
+            return this.list(new LambdaQueryWrapper<TenantMenu>()
+                            .select(TenantMenu::getMenuId)
+                            .eq(TenantMenu::getTenantId, tenantId))
+                    .stream()
+                    .map(TenantMenu::getMenuId)
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.toList());
+        } finally {
+            TenantContextHolder.setIgnoreTenant(ignoreTenantBefore);
+        }
     }
 
     /**
@@ -82,9 +90,16 @@ public class TenantMenuServiceImpl extends ServiceImpl<TenantMenuMapper, TenantM
         if (menuId == null) {
             return;
         }
-        // 检查是否已有关联（避免重复）
-        long existingCount = this.count(new LambdaQueryWrapper<TenantMenu>()
-                .eq(TenantMenu::getMenuId, menuId));
+        // 检查是否已有关联（避免重复）；关联范围覆盖所有租户，需绕开当前请求的租户上下文
+        boolean ignoreTenantBefore = TenantContextHolder.isIgnoreTenant();
+        long existingCount;
+        try {
+            TenantContextHolder.setIgnoreTenant(true);
+            existingCount = this.count(new LambdaQueryWrapper<TenantMenu>()
+                    .eq(TenantMenu::getMenuId, menuId));
+        } finally {
+            TenantContextHolder.setIgnoreTenant(ignoreTenantBefore);
+        }
         if (existingCount > 0) {
             return;
         }
