@@ -4,6 +4,7 @@
 #
 # 说明：此脚本为多租户版本的完整数据库初始化脚本
 # 包含所有表结构、多租户字段、初始数据和权限配置
+# 执行顺序：先本脚本，再按需执行 sql/extensions/ 下的扩展脚本
 # 执行前请确保已备份数据库！
 
 -- ----------------------------
@@ -584,6 +585,38 @@ INSERT INTO `sys_user_role` VALUES (5, 14, 1);
 
 
 -- ----------------------------
+-- 表结构：sys_log
+-- ----------------------------
+DROP TABLE IF EXISTS `sys_log`;
+CREATE TABLE `sys_log` (
+                              `id` bigint NOT NULL AUTO_INCREMENT,
+                              `tenant_id` bigint DEFAULT 0 COMMENT '租户ID',
+                              `module` tinyint NOT NULL COMMENT '模块，数字枚举，参考 LogModule 枚举',
+                              `action_type` tinyint NOT NULL COMMENT '操作类型，数字枚举，参考 ActionType 枚举',
+                              `title` varchar(100) NOT NULL COMMENT '前端显示标题',
+                              `content` varchar(500) COMMENT '自定义日志内容',
+                              `operator_id` bigint COMMENT '操作人ID',
+                              `operator_name` varchar(50) COMMENT '操作人名称',
+                              `request_uri` varchar(255) COMMENT '请求路径',
+                              `request_method` varchar(10) COMMENT '请求方法',
+                              `ip` varchar(45) COMMENT 'IP地址',
+                              `province` varchar(100) COMMENT '省份',
+                              `city` varchar(100) COMMENT '城市',
+                              `device` varchar(100) COMMENT '设备',
+                              `os` varchar(100) COMMENT '操作系统',
+                              `browser` varchar(100) COMMENT '浏览器',
+                              `status` tinyint DEFAULT 1 COMMENT '0失败 1成功',
+                              `error_msg` varchar(1000) COMMENT '错误信息',
+                              `execution_time` int COMMENT '执行时间(ms)',
+                              `create_time` datetime COMMENT '操作时间',
+                              PRIMARY KEY (`id`) USING BTREE,
+                              KEY `idx_tenant_id` (`tenant_id`),
+                              KEY `idx_module_action_time` (`module`, `action_type`, `create_time`),
+                              KEY `idx_operator_time` (`operator_id`, `create_time`),
+                              KEY `idx_time` (`create_time`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='系统操作日志表';
+
+-- ----------------------------
 -- 表结构：gen_table
 -- ----------------------------
 DROP TABLE IF EXISTS `gen_table`;
@@ -795,8 +828,6 @@ CREATE TABLE `sys_app`  (
   KEY `idx_tenant_id` (`tenant_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='应用管理表';
 
-SET FOREIGN_KEY_CHECKS = 1;
-
 -- ----------------------------
 -- 表结构：sys_user_identity
 -- ----------------------------
@@ -805,7 +836,7 @@ CREATE TABLE `sys_user_identity` (
   `id` bigint NOT NULL AUTO_INCREMENT COMMENT '关联记录ID',
   `user_id` bigint NOT NULL COMMENT '本地用户ID，角色与数据权限归属此用户',
   `provider` varchar(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL COMMENT '具体认证源标识，如oidc-main、wechat-mini-main、github',
-  `provider_account_id` varchar(255) COLLATE utf8mb4_0900_bin NOT NULL COMMENT '来源方账号ID：OIDC sub、微信OpenID或平台用户ID',
+  `provider_account_id` varchar(255) COLLATE utf8mb4_bin NOT NULL COMMENT '来源方账号ID：OIDC sub、微信OpenID或平台用户ID',
   `display_name` varchar(128) DEFAULT NULL COMMENT '外部账号展示名，不参与身份匹配',
   `avatar_url` varchar(512) DEFAULT NULL COMMENT '外部账号头像，不覆盖本地资料',
   `last_login_time` datetime DEFAULT NULL COMMENT '最近一次通过该外部账号登录的时间',
@@ -815,3 +846,5 @@ CREATE TABLE `sys_user_identity` (
   UNIQUE KEY `uk_provider_account` (`provider`, `provider_account_id`),
   UNIQUE KEY `uk_user_provider` (`user_id`, `provider`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='本地用户与外部账号的关联';
+
+SET FOREIGN_KEY_CHECKS = 1;
