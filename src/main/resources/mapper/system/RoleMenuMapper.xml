@@ -52,6 +52,7 @@
         WHERE
             t2.type = '${@com.youlai.boot.system.enums.MenuTypeEnum@BUTTON.getValue()}'
             AND t2.perm IS NOT NULL
+            AND t3.tenant_id = #{tenantId}
             AND t3.CODE IN
             <foreach collection="roles" item="role" separator="," open="(" close=")">
                 #{role}

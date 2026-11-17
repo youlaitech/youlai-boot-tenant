@@ -12,9 +12,8 @@ import com.youlai.boot.common.constant.RedisConstants;
 import com.youlai.boot.common.constant.SystemConstants;
 import com.youlai.boot.common.exception.BusinessException;
 import com.youlai.boot.common.model.Option;
-import com.youlai.boot.framework.security.model.RoleDataScope;
 import com.youlai.boot.framework.security.model.SecurityUser;
-import com.youlai.boot.framework.security.port.PermissionPort;
+import com.youlai.boot.framework.tenant.TenantSwitchPermissionResolver;
 import com.youlai.boot.framework.security.session.SessionService;
 import com.youlai.boot.framework.security.util.SecurityUtils;
 import com.youlai.boot.framework.tenant.TenantContextHolder;
@@ -41,7 +40,6 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.PatternMatchUtils;
 
 import java.util.*;
 import java.util.concurrent.TimeUnit;
@@ -76,7 +74,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
 
     private final SessionService sessionService;
 
-    private final PermissionPort permissionPort;
+    private final TenantSwitchPermissionResolver tenantSwitchPermissionResolver;
 
     private final DictItemService dictItemService;
 
@@ -249,33 +247,27 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     public SecurityUser getAuthInfoByUsername(String username) {
         SecurityUser userAuthInfo = this.baseMapper.getAuthInfoByUsername(username);
         if (userAuthInfo != null) {
-            Set<String> roles = userAuthInfo.getRoles();
-            // 获取数据权限列表（用于并集策略）
-            List<RoleDataScope> dataScopes = roleService.getRoleDataScopes(roles);
-            userAuthInfo.setDataScopes(dataScopes);
-            // 是否具备租户切换权限：拥有 sys:tenant:switch 权限（或带通配）即可
-            userAuthInfo.setCanSwitchTenant(resolveCanSwitchTenant(roles));
+            fillAuthPermissions(userAuthInfo);
         }
         return userAuthInfo;
     }
 
     /**
-     * 是否具备租户切换权限
+     * 补全登录用户的权限信息（数据权限与租户切换权限）
      *
-     * @param roles 角色编码集合
-     * @return true 表示可切换租户
+     * @param userAuthInfo 登录用户认证信息
      */
-    private boolean resolveCanSwitchTenant(Set<String> roles) {
-        if (CollectionUtil.isEmpty(roles)) {
-            return false;
+    private void fillAuthPermissions(SecurityUser userAuthInfo) {
+        Set<String> roles = userAuthInfo.getRoles();
+        // 登录阶段没有请求上下文，按用户所属租户查询角色权限
+        TenantContextHolder.setTenantId(userAuthInfo.getTenantId());
+        try {
+            // 获取数据权限列表（用于并集策略）
+            userAuthInfo.setDataScopes(roleService.getRoleDataScopes(roles));
+            userAuthInfo.setCanSwitchTenant(tenantSwitchPermissionResolver.resolve(roles));
+        } finally {
+            TenantContextHolder.clear();
         }
-        Set<String> perms = permissionPort.getRolePerms(roles);
-        if (CollectionUtil.isEmpty(perms)) {
-            return false;
-        }
-        return perms.stream()
-                .filter(Objects::nonNull)
-                .anyMatch(perm -> PatternMatchUtils.simpleMatch(perm, SystemConstants.TENANT_SWITCH_PERMISSION));
     }
 
     /**
@@ -291,10 +283,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         }
         SecurityUser userAuthInfo = this.baseMapper.getAuthInfoByMobile(mobile);
         if (userAuthInfo != null) {
-            Set<String> roles = userAuthInfo.getRoles();
-            // 获取数据权限列表（用于并集策略）
-            List<RoleDataScope> dataScopes = roleService.getRoleDataScopes(roles);
-            userAuthInfo.setDataScopes(dataScopes);
+            fillAuthPermissions(userAuthInfo);
         }
         return userAuthInfo;
     }
@@ -397,6 +386,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
             }
             userInfoVo.setPerms(perms);
         }
+        userInfoVo.setCanSwitchTenant(tenantSwitchPermissionResolver.resolve(roles));
         return userInfoVo;
     }
 

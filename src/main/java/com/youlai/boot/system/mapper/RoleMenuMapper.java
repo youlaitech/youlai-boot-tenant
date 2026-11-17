@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.youlai.boot.system.model.dto.RolePermsDTO;
 import com.youlai.boot.system.model.entity.RoleMenu;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 import java.util.Set;
@@ -33,8 +34,8 @@ public interface RoleMenuMapper extends BaseMapper<RoleMenu> {
     /**
      * 获取角色权限集合
      *
-     * @param roles
-     * @return
+     * @param roles    角色编码集合
+     * @param tenantId 租户ID
      */
-    Set<String> listRolePerms(Set<String> roles);
+    Set<String> listRolePerms(@Param("roles") Set<String> roles, @Param("tenantId") Long tenantId);
 }

@@ -228,7 +228,7 @@ public class RoleMenuServiceImpl extends ServiceImpl<RoleMenuMapper, RoleMenu> i
         // 2. 回源 DB 并同步到缓存
         if (!missingRoles.isEmpty()) {
             for (String roleCode : missingRoles) {
-                Set<String> dbPerms = this.baseMapper.listRolePerms(Collections.singleton(roleCode));
+                Set<String> dbPerms = this.baseMapper.listRolePerms(Collections.singleton(roleCode), tenantId);
                 if (dbPerms == null) {
                     dbPerms = Collections.emptySet();
                 }

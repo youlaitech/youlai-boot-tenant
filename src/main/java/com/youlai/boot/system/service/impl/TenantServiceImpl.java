@@ -10,6 +10,7 @@ import com.youlai.boot.common.constant.SystemConstants;
 import com.youlai.boot.common.exception.BusinessException;
 import com.youlai.boot.framework.security.util.SecurityUtils;
 import com.youlai.boot.framework.tenant.TenantContextHolder;
+import com.youlai.boot.framework.tenant.TenantSwitchPermissionResolver;
 import com.youlai.boot.system.converter.TenantConverter;
 import com.youlai.boot.system.mapper.TenantMapper;
 import com.youlai.boot.system.model.entity.Role;
@@ -69,6 +70,8 @@ public class TenantServiceImpl extends ServiceImpl<TenantMapper, Tenant> impleme
 
     private final TenantConverter tenantConverter;
 
+    private final TenantSwitchPermissionResolver tenantSwitchPermissionResolver;
+
     /**
      * 是否具备租户切换权限
      *
@@ -76,7 +79,7 @@ public class TenantServiceImpl extends ServiceImpl<TenantMapper, Tenant> impleme
      */
     @Override
     public boolean hasTenantSwitchPermission() {
-        return SecurityUtils.canSwitchTenant();
+        return tenantSwitchPermissionResolver.resolve(SecurityUtils.getRoles());
     }
 
     /**
@@ -163,6 +166,7 @@ public class TenantServiceImpl extends ServiceImpl<TenantMapper, Tenant> impleme
         }
 
         // 具备租户切换权限：可访问所有启用租户（由后端权限控制账号本身，避免同名账号跨租户风险）
+        boolean oldIgnoreTenant = TenantContextHolder.isIgnoreTenant();
         TenantContextHolder.setIgnoreTenant(true);
         try {
             List<Tenant> tenants = this.list(
@@ -181,7 +185,7 @@ public class TenantServiceImpl extends ServiceImpl<TenantMapper, Tenant> impleme
                     })
                     .collect(Collectors.toList());
         } finally {
-            TenantContextHolder.setIgnoreTenant(false);
+            TenantContextHolder.setIgnoreTenant(oldIgnoreTenant);
         }
     }
 
@@ -482,13 +486,14 @@ public class TenantServiceImpl extends ServiceImpl<TenantMapper, Tenant> impleme
             return tenantId.equals(currentTenantId);
         }
 
+        boolean oldIgnoreTenant = TenantContextHolder.isIgnoreTenant();
         TenantContextHolder.setIgnoreTenant(true);
         try {
             // 具备租户切换权限：仅允许切换到启用租户
             Tenant tenant = this.getById(tenantId);
             return tenant != null && tenant.getStatus() != null && tenant.getStatus() == 1;
         } finally {
-            TenantContextHolder.setIgnoreTenant(false);
+            TenantContextHolder.setIgnoreTenant(oldIgnoreTenant);
         }
     }
 

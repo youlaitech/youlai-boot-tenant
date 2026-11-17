@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.youlai.boot.common.enums.StatusEnum;
 import com.youlai.boot.common.exception.BusinessException;
 import com.youlai.boot.framework.security.model.SecurityUser;
+import com.youlai.boot.framework.tenant.TenantContextHolder;
 import com.youlai.boot.system.mapper.UserIdentityMapper;
 import com.youlai.boot.system.mapper.UserMapper;
 import com.youlai.boot.system.model.entity.SysUser;
@@ -21,10 +22,7 @@ import java.time.LocalDateTime;
 import java.util.Objects;
 
 /**
- * 外部账号关联实现
- *
- * <p>同一用户的写操作先锁用户行，解决“尚无关联记录可锁”的并发新增；
- * 不同用户抢占同一外部账号时，由数据库唯一键裁决，冲突不会转移原有归属
+ * 维护用户与外部认证账号的绑定关系，并按外部账号装载登录身份
  *
  * @author Ray.Hao
  * @since 4.13.0
@@ -80,10 +78,24 @@ public class UserIdentityServiceImpl extends ServiceImpl<UserIdentityMapper, Use
 
     @Override
     public SecurityUser getAuthInfoByUserId(Long userId) {
-        SecurityUser user = baseMapper.getAuthInfoByUserId(userId);
+        // 用户ID全局唯一，登录与切换租户时会话按ID装载身份，不能受当前租户上下文过滤
+        SecurityUser user;
+        boolean ignoreTenantBefore = TenantContextHolder.isIgnoreTenant();
+        try {
+            TenantContextHolder.setIgnoreTenant(true);
+            user = baseMapper.getAuthInfoByUserId(userId);
+        } finally {
+            TenantContextHolder.setIgnoreTenant(ignoreTenantBefore);
+        }
         if (user != null) {
-            // 外部登录和扫码登录沿用本地角色的数据权限，不能只装载角色编码
-            user.setDataScopes(roleService.getRoleDataScopes(user.getRoles()));
+            // 登录阶段没有请求上下文，按用户所属租户查询角色权限
+            TenantContextHolder.setTenantId(user.getTenantId());
+            try {
+                // 外部登录和扫码登录沿用本地角色的数据权限，不能只装载角色编码
+                user.setDataScopes(roleService.getRoleDataScopes(user.getRoles()));
+            } finally {
+                TenantContextHolder.clear();
+            }
         }
         return user;
     }

@@ -27,6 +27,9 @@ public class CurrentUserVO {
     @Schema(description="头像地址")
     private String avatar;
 
+    @Schema(description = "是否可切换租户")
+    private Boolean canSwitchTenant;
+
     @Schema(description = "性别(1-男 2-女 0-保密)")
     private Integer gender;
 

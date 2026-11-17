@@ -1,6 +1,7 @@
 package com.youlai.boot.support.realtime.security;
 
 import com.youlai.boot.common.constant.SystemConstants;
+import com.youlai.boot.framework.tenant.TenantContextHolder;
 import com.youlai.boot.framework.security.port.PermissionPort;
 import com.youlai.boot.framework.security.session.SessionService;
 import lombok.RequiredArgsConstructor;
@@ -28,7 +29,15 @@ public class RealtimeCredentialVerifier {
     public VerifiedIdentity verify(String accessToken) {
         var session = sessionService.authenticate(accessToken);
         Set<String> roles = session.principal().roles();
-        Set<String> perms = roles.isEmpty() ? Set.of() : permissions.getRolePerms(roles);
+
+        // 握手线程没有请求上下文，需按登录主体设置租户，否则权限查询被租户隔离过滤为空
+        Set<String> perms;
+        TenantContextHolder.setTenantId(session.principal().tenantId());
+        try {
+            perms = roles.isEmpty() ? Set.of() : permissions.getRolePerms(roles);
+        } finally {
+            TenantContextHolder.clear();
+        }
         boolean presenceAllowed = roles.contains(SystemConstants.ROOT_ROLE_CODE) || perms.stream()
                 .anyMatch(perm -> PatternMatchUtils.simpleMatch(perm, "sys:online:view"));
         return new VerifiedIdentity(session.principal().userId(), presenceAllowed, session.accessExpiresAt());

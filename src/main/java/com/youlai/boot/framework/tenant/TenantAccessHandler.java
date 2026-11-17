@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.extension.plugins.handler.TenantLineHandler;
 import com.youlai.boot.framework.tenant.TenantProperties;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import net.sf.jsqlparser.expression.Expression;
 import net.sf.jsqlparser.expression.LongValue;
 import org.springframework.stereotype.Component;
@@ -18,6 +19,7 @@ import java.util.stream.Collectors;
  * @author Ray.Hao
  * @since 3.0.0
  */
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class TenantAccessHandler implements TenantLineHandler {
@@ -73,11 +75,18 @@ public class TenantAccessHandler implements TenantLineHandler {
             return true;
         }
 
-        // 租户上下文未设置（如登录前），跳过租户过滤
-        if (TenantContextHolder.getTenantId() == null) {
+        // 忽略表本身不参与租户隔离，无需租户上下文
+        if (ignoreTableSet.contains(lowerTableName)) {
             return true;
         }
 
-        return ignoreTableSet.contains(lowerTableName);
+        // 非忽略表缺少上下文会放行全部租户数据，保留告警便于定位异步线程或回调遗漏设置
+        Long tenantId = TenantContextHolder.getTenantId();
+        if (tenantId == null) {
+            log.warn("租户上下文为空，已跳过租户过滤: table={}", lowerTableName);
+            return true;
+        }
+
+        return false;
     }
 }
