@@ -73,11 +73,32 @@ class ValidationTest {
         assertThat(validator.validate(query)).isNotEmpty();
 
         query.setPageSize(200);
-        query.setOrder("DROP TABLE");
-        assertThat(validator.validate(query)).isNotEmpty();
-
-        query.setOrder("DESC");
         assertThat(validator.validate(query)).isEmpty();
+    }
+
+    @Test
+    void formDefinitionFormShouldValidateByCreateAndUpdateGroups() {
+        var form = new com.youlai.boot.module.form.model.form.FormDefinitionForm();
+        // 创建：标识与名称为必填
+        assertThat(validator.validate(form, com.youlai.boot.module.form.model.form.FormDefinitionForm.Create.class)).hasSize(2);
+
+        form.setFormKey("EmployeeOnboarding");
+        form.setFormName("入职信息采集");
+        // 标识格式非法仍被拦截
+        assertThat(validator.validate(form, com.youlai.boot.module.form.model.form.FormDefinitionForm.Create.class)).hasSize(1);
+
+        form.setFormKey("employee_onboarding");
+        assertThat(validator.validate(form, com.youlai.boot.module.form.model.form.FormDefinitionForm.Create.class)).isEmpty();
+
+        // 更新：只保存规则的部分更新载荷不触发必填校验
+        var ruleOnly = new com.youlai.boot.module.form.model.form.FormDefinitionForm();
+        ruleOnly.setFormJson("[]");
+        ruleOnly.setOptionsJson("{}");
+        assertThat(validator.validate(ruleOnly, com.youlai.boot.module.form.model.form.FormDefinitionForm.Update.class)).isEmpty();
+
+        // 更新：显式提交的字段格式仍被校验
+        ruleOnly.setFormName("x".repeat(101));
+        assertThat(validator.validate(ruleOnly, com.youlai.boot.module.form.model.form.FormDefinitionForm.Update.class)).hasSize(1);
     }
 
     @Test

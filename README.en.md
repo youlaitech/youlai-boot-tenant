@@ -2,11 +2,11 @@
 
 # <img alt="youlai-boot" width="40" height="40" src="./docs/images/logo/logo.png" valign="middle"> youlai-boot <img alt="Multi-Tenant Edition" src="https://img.shields.io/badge/Multi--Tenant-Edition-orange?style=flat-square">
 
-**Java 17 + Spring Boot 4.0.5 Multi-Tenant Enterprise-Grade Permission Management Backend**
+**Java 17 + Spring Boot 4.1.2 Multi-Tenant Enterprise-Grade Permission Management Backend**
 
 <br>
 
-[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.0.5-6DB33F?logo=spring-boot)](https://spring.io/projects/spring-boot)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1.2-6DB33F?logo=spring-boot)](https://spring.io/projects/spring-boot)
 [![JDK](https://img.shields.io/badge/JDK-17%2B-007396?logo=openjdk)](https://openjdk.org/)
 [![Multi-tenancy](https://img.shields.io/badge/Multi--tenancy-SaaS-blue)](#)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue?logo=apache)](LICENSE)
@@ -161,19 +161,19 @@ Detailed guide: [Deployment Docs](https://www.youlai.tech/docs/server/spring-boo
 
 |:-----|:--------|:------------|
 
-| Spring Boot | 4.0.5 | Core framework |
+| Spring Boot | 4.1.2 | Core framework |
 
 | Spring Security | 6.x | Auth & authorization |
 
-| MyBatis-Plus | 3.5.15 | ORM |
+| MyBatis-Plus | 3.5.18 | ORM |
 
 | Druid | 1.2.24 | Connection pool |
 
-| Redis + Redisson | 6.0+ / 4.1.0 | Cache · Session · Distributed lock |
+| Redis + Redisson | 6.0+ / 4.8.0 | Cache · Session · Distributed lock |
 
 | Caffeine | 2.9.3 | Local cache |
 
-| XXL-Job | 3.2.0 | Distributed scheduled tasks |
+| XXL-Job | 3.4.2 | Distributed scheduled tasks |
 
 | Knife4j | 4.5.0 | API docs |
 

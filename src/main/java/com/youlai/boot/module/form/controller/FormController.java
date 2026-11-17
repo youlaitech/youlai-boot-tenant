@@ -28,6 +28,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Arrays;
@@ -79,7 +80,7 @@ public class FormController {
     @PreAuthorize("@ss.hasPerm('form:definition:create')")
     @RepeatSubmit
     @Log(module = LogModuleEnum.FORM, value = ActionTypeEnum.INSERT)
-    public Result<Void> saveFormDefinition(@Valid @RequestBody FormDefinitionForm formData) {
+    public Result<Void> saveFormDefinition(@Validated(FormDefinitionForm.Create.class) @RequestBody FormDefinitionForm formData) {
         boolean result = formDefinitionService.saveFormDefinition(formData);
         return Result.judge(result);
     }
@@ -90,7 +91,7 @@ public class FormController {
     @Log(module = LogModuleEnum.FORM, value = ActionTypeEnum.UPDATE)
     public Result<Void> updateFormDefinition(
             @Parameter(description = "表单ID") @PathVariable Long formId,
-            @RequestBody @Valid FormDefinitionForm formData
+            @RequestBody @Validated(FormDefinitionForm.Update.class) FormDefinitionForm formData
     ) {
         boolean result = formDefinitionService.updateFormDefinition(formId, formData);
         return Result.judge(result);

@@ -2,11 +2,11 @@
 
 # <img alt="youlai-boot" width="40" height="40" src="./docs/images/logo/logo.png" valign="middle"> youlai-boot <img alt="多租户版" src="https://img.shields.io/badge/%E5%A4%9A%E7%A7%9F%E6%88%B7-%E7%89%88-orange?style=flat-square">
 
-**Java 17 + Spring Boot 4.0.5 多租户企业级权限管理系统后端**
+**Java 17 + Spring Boot 4.1.2 多租户企业级权限管理系统后端**
 
 <br>
 
-[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.0.5-6DB33F?logo=spring-boot)](https://spring.io/projects/spring-boot)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1.2-6DB33F?logo=spring-boot)](https://spring.io/projects/spring-boot)
 [![JDK](https://img.shields.io/badge/JDK-17%2B-007396?logo=openjdk)](https://openjdk.org/)
 [![Multi-tenancy](https://img.shields.io/badge/Multi--tenancy-SaaS-blue)](#)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue?logo=apache)](LICENSE)
