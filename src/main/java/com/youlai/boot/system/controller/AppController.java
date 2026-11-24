@@ -26,7 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 应用管理控制器
  */
-@Tag(name = "13.应用管理接口")
+@Tag(name = "16.应用管理接口")
 @RestController
 @RequestMapping("/api/v1/apps")
 @RequiredArgsConstructor
