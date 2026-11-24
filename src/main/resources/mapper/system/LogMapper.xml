@@ -29,9 +29,6 @@
         FROM
             sys_log t1
         <where>
-            <if test="tenantId != null">
-                AND t1.tenant_id = #{tenantId}
-            </if>
             <if test="queryParams.keywords != null and queryParams.keywords != ''">
                 AND (
                     t1.title LIKE concat('%',#{queryParams.keywords},'%')
@@ -48,7 +45,7 @@
                     <bind name="startDate" value="queryParams.createTime[0].length() == 10 ? queryParams.createTime[0] + ' 00:00:00' : queryParams.createTime[0]"/>
                     AND t1.create_time &gt;= #{startDate}
                 </if>
-                <if test="queryParams.createTime[1] != null and queryParams.createTime[1] != ''">
+                <if test="queryParams.createTime.size > 1 and queryParams.createTime[1] != null and queryParams.createTime[1] != ''">
                     <bind name="endDate" value="queryParams.createTime[1].length() == 10 ? queryParams.createTime[1] + ' 23:59:59' : queryParams.createTime[1]"/>
                     AND t1.create_time &lt;= #{endDate}
                 </if>
@@ -67,9 +64,6 @@
             sys_log
         WHERE
             create_time BETWEEN #{startDate} AND #{endDate}
-            <if test="tenantId != null">
-                AND tenant_id = #{tenantId}
-            </if>
         GROUP BY
             DATE_FORMAT(create_time, '%Y-%m-%d')
     </select>
@@ -83,57 +77,52 @@
             sys_log
         WHERE
             create_time BETWEEN #{startDate} AND #{endDate}
-            <if test="tenantId != null">
-                AND tenant_id = #{tenantId}
-            </if>
         GROUP BY
             DATE_FORMAT(create_time, '%Y-%m-%d')
     </select>
 
     <!-- 获取访问量(PV)统计数据 -->
-    <select id="getPvStats" resultType="com.youlai.boot.system.model.vo.VisitOverviewVO">
+    <select id="getPvStats" resultType="com.youlai.boot.system.model.vo.VisitSummaryVO">
         SELECT
-            COUNT(CASE WHEN DATE(create_time) = CURDATE() THEN 1 END) AS todayPvCount,
-            COUNT(*) AS totalPvCount,
-            ROUND(
-                    CASE
-                        WHEN COUNT(CASE WHEN DATE(create_time) = CURDATE() - INTERVAL 1 DAY AND TIME(create_time) &lt;= TIME(NOW()) THEN 1 END) = 0 THEN 0
-                        ELSE
-                            (COUNT(CASE WHEN DATE(create_time) = CURDATE() THEN 1 END) -
-                             COUNT(CASE WHEN DATE(create_time) = CURDATE() - INTERVAL 1 DAY AND TIME(create_time)  &lt;= TIME(NOW()) THEN 1 END)) /
-                            COUNT(CASE WHEN DATE(create_time) = CURDATE() - INTERVAL 1 DAY AND TIME(create_time)  &lt;= TIME(NOW()) THEN 1 END)
-                        END,
-                    2) AS pvGrowthRate
-        FROM
-            sys_log
-        <where>
-            <if test="tenantId != null">
-                tenant_id = #{tenantId}
-            </if>
-        </where>
+            today_count AS todayPv,
+            yesterday_count AS yesterdayPv,
+            total_count AS totalPv,
+            CASE
+                WHEN yesterday_count = 0 THEN NULL
+                ELSE ROUND((today_count - yesterday_count) * 1.0 / yesterday_count, 4)
+            END AS pvGrowthRate
+        FROM (
+            SELECT
+                (SELECT COUNT(*) FROM sys_log) AS total_count,
+                (SELECT COUNT(*) FROM sys_log
+                 WHERE create_time &gt;= CURDATE()
+                   AND create_time &lt;= NOW()) AS today_count,
+                (SELECT COUNT(*) FROM sys_log
+                 WHERE create_time &gt;= CURDATE() - INTERVAL 1 DAY
+                   AND create_time &lt; CURDATE()) AS yesterday_count
+        ) stats
     </select>
 
-    <!-- 获取IP统计数据 -->
-    <select id="getUvStats" resultType="com.youlai.boot.system.model.vo.VisitOverviewVO">
+    <!-- 获取访客(UV)统计数据 -->
+    <select id="getUvStats" resultType="com.youlai.boot.system.model.vo.VisitSummaryVO">
+        SELECT
+            today_count AS todayUv,
+            yesterday_count AS yesterdayUv,
+            total_count AS totalUv,
+            CASE
+                WHEN yesterday_count = 0 THEN NULL
+                ELSE ROUND((today_count - yesterday_count) * 1.0 / yesterday_count, 4)
+            END AS uvGrowthRate
+        FROM (
             SELECT
-                COUNT(DISTINCT CASE WHEN DATE(create_time) = CURDATE() THEN ip END) AS todayUvCount,
-                COUNT(DISTINCT ip) AS totalUvCount,
-                ROUND(
-                    CASE
-                        WHEN COUNT(DISTINCT CASE WHEN DATE(create_time) = CURDATE() - INTERVAL 1 DAY AND TIME(create_time) &lt;= TIME(NOW()) THEN ip END) = 0 THEN 0
-                    ELSE
-                        (COUNT(DISTINCT CASE WHEN DATE(create_time) = CURDATE() THEN ip END) -
-                        COUNT(DISTINCT CASE WHEN DATE(create_time) = CURDATE() - INTERVAL 1 DAY AND TIME(create_time) &lt;= TIME(NOW()) THEN ip END)) /
-                        COUNT(DISTINCT CASE WHEN DATE(create_time) = CURDATE() - INTERVAL 1 DAY AND TIME(create_time) &lt;= TIME(NOW()) THEN ip END)
-                    END,
-                2) AS uvGrowthRate
-            FROM
-                sys_log
-            <where>
-                <if test="tenantId != null">
-                    tenant_id = #{tenantId}
-                </if>
-            </where>
+                (SELECT COUNT(DISTINCT ip) FROM sys_log) AS total_count,
+                (SELECT COUNT(DISTINCT ip) FROM sys_log
+                 WHERE create_time &gt;= CURDATE()
+                   AND create_time &lt;= NOW()) AS today_count,
+                (SELECT COUNT(DISTINCT ip) FROM sys_log
+                 WHERE create_time &gt;= CURDATE() - INTERVAL 1 DAY
+                   AND create_time &lt; CURDATE()) AS yesterday_count
+        ) stats
     </select>
 
 
