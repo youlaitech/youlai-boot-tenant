@@ -20,7 +20,7 @@ import java.util.stream.Collectors;
 @ConfigurationProperties(prefix = "storage")
 public class StorageProperties {
 
-    // 存储类型，决定激活哪个 FileService 实现类
+    // 存储类型：s3、aliyun、local，决定激活哪个 FileService 实现类
     private String type;
 
     // 上传限制

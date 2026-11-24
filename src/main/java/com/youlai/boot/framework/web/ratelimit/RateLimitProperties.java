@@ -17,21 +17,10 @@ import java.time.Duration;
 @ConfigurationProperties(prefix = "rate-limit")
 public class RateLimitProperties {
 
-    private int defaultLimit = 5;
+    // @RateLimit 未指定 limit 时，窗口内允许的最大请求数
+    private int limit = 60;
 
-    private Duration defaultWindow = Duration.ofSeconds(60);
-
-    private Ip ip = new Ip();
-
-    @Data
-    public static class Ip {
-
-        private boolean enabled = true;
-
-        private int limit = 1000;
-
-        private Duration window = Duration.ofSeconds(60);
-
-    }
+    // @RateLimit 未指定 window 时使用的滑动窗口
+    private Duration window = Duration.ofSeconds(60);
 
 }

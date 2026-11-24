@@ -13,7 +13,6 @@ public interface RedisConstants {
      */
     interface RateLimit {
         String API = "rate_limit:api:{}:{}"; // 接口限流
-        String IP = "rate_limit:ip:{}";   // IP 全局限流
     }
 
     /**

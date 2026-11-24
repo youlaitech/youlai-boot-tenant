@@ -172,7 +172,7 @@ sms:
 springdoc:
   swagger-ui:
     path: /swagger-ui.html
-    operationsSorter: alpha
+    operations-sorter: alpha
     tags-sorter: alpha
   api-docs:
     path: /v3/api-docs
@@ -208,7 +208,7 @@ xxl:
     admin:
       # 调度中心地址，多个地址用逗号分割；3.4.1 起调度中心 context-path 为 /，地址不带 /xxl-job-admin 后缀
       addresses: http://127.0.0.1:8080
-    accessToken: default_token
+    access-token: default_token
     # 执行器配置
     executor:
       appname: xxl-job-executor-${spring.application.name} # 执行器AppName
@@ -220,12 +220,12 @@ xxl:
 
 # 接口限流
 rate-limit:
-  default-limit: 60
-  default-window: 60s
-  ip:
-    enabled: true
-    limit: 1000
-    window: 60s
+  # 是否启用 @RateLimit 接口限流
+  enabled: true
+  # 每个用户（未登录按 IP）、每个接口的默认请求次数上限
+  limit: 60
+  # 上述次数对应的滑动窗口
+  window: 60s
 
 # 验证码配置
 captcha:
