@@ -28,7 +28,7 @@
         <dynamic-datasource.version>4.3.1</dynamic-datasource.version>
 
         <springdoc.version>3.2.0</springdoc.version>
-        <apidoc.version>0.3.3</apidoc.version>
+        <apishow.version>0.4.0</apishow.version>
 
         <!-- 接口文档页依赖该版本，低于它时页面会加载失败 -->
         <swagger.version>2.2.55</swagger.version>
@@ -209,11 +209,11 @@
             <version>${mybatis-plus.version}</version>
         </dependency>
 
-        <!-- 接口文档：springdoc 提供 /v3/api-docs，apidoc 提供页面 -->
+        <!-- 接口文档：springdoc 提供 /v3/api-docs，apishow 提供页面 -->
         <dependency>
             <groupId>tech.youlai</groupId>
-            <artifactId>apidoc-spring-boot-starter</artifactId>
-            <version>${apidoc.version}</version>
+            <artifactId>apishow-spring-boot-starter</artifactId>
+            <version>${apishow.version}</version>
         </dependency>
         <dependency>
             <groupId>org.springdoc</groupId>
