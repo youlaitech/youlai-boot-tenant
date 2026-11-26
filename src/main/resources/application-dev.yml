@@ -112,7 +112,8 @@ security:
     - /api/v1/realtime/ws # 实时连接握手，票据在拦截器校验
     - /api/v1/forms/public/** # 公开表单接口(匿名渲染/提交，Service 校验 is_public 总闸 + IP 限流)
     - ${springdoc.swagger-ui.path} # Swagger UI 路径
-    - /doc.html
+    - /doc.html # apidoc 文档入口
+    - /apidoc/** # apidoc 静态资源
     - /swagger-ui/**
     - /v3/api-docs/**
     - /webjars/**
@@ -191,14 +192,10 @@ springdoc:
         - com.youlai.boot.module.workflow.controller
   default-flat-param-object: true
 
-# knife4j 接口文档配置
-knife4j:
-  # 是否开启 Knife4j 增强功能
-  enable: true
-  # 生产环境设置为 true 关闭文档
-  production: false
-  setting:
-    language: zh_cn
+# 接口文档页面
+apidoc:
+  enabled: true
+  path: /doc.html # 文档入口路径，页面资源固定在 /apidoc/
 
 # xxl-job 定时任务配置
 xxl:
