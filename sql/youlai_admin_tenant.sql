@@ -684,6 +684,8 @@ CREATE TABLE `sys_config` (
                               PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='系统配置表';
 
+INSERT INTO `sys_config` VALUES (1, '用户管理-账号初始密码', 'sys.user.initPassword', '123456', '新增用户、导入用户时的默认密码', now(), 1, NULL, NULL, 0);
+
 -- ----------------------------
 -- 通知公告表
 -- ----------------------------
