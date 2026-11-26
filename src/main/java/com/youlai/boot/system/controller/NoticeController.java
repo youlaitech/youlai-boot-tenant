@@ -73,6 +73,15 @@ public class NoticeController {
         return Result.success(formData);
     }
 
+    @Operation(summary = "管理端预览通知")
+    @GetMapping("/{id}/preview")
+    @PreAuthorize("@ss.hasPerm('sys:notice:list')")
+    public Result<NoticeDetailVO> getNoticePreview(
+            @Parameter(description = "通知公告ID") @PathVariable Long id
+    ) {
+        return Result.success(noticeService.getNoticePreview(id));
+    }
+
     @Operation(summary = "阅读获取通知公告详情")
     @GetMapping("/{id}/detail")
     public Result<NoticeDetailVO> getNoticeDetail(

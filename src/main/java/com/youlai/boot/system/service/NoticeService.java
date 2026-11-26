@@ -82,6 +82,14 @@ public interface NoticeService extends IService<Notice> {
     NoticeDetailVO getNoticeDetail(Long id);
 
     /**
+     * 管理端预览通知公告，不修改阅读状态
+     *
+     * @param id 通知公告ID
+     * @return 通知公告详情
+     */
+    NoticeDetailVO getNoticePreview(Long id);
+
+    /**
      * 获取我的通知公告分页列表
      *
      * @param queryParams 查询参数

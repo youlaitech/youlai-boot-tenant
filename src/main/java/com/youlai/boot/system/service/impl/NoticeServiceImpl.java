@@ -287,6 +287,15 @@ public class NoticeServiceImpl extends ServiceImpl<NoticeMapper, Notice> impleme
         return detail;
     }
 
+    @Override
+    public NoticeDetailVO getNoticePreview(Long id) {
+        NoticeDetailVO detail = this.baseMapper.getNoticeDetail(id);
+        if (detail == null) {
+            throw new BusinessException("通知不存在");
+        }
+        return detail;
+    }
+
     /**
      * 获取当前登录用户的通知公告列表
      *
