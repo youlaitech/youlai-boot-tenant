@@ -168,7 +168,7 @@ INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_n
 INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (10105, 101, '0,1,101', '租户启用/禁用', 'B', NULL, '', NULL, 'sys:tenant:change-status', NULL, 1, 5, '', NULL, now(), now(), NULL);
 INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (10106, 101, '0,1,101', '租户切换', 'B', NULL, '', NULL, 'sys:tenant:switch', NULL, 1, 6, '', NULL, now(), now(), NULL);
 INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (10107, 101, '0,1,101', '设置套餐', 'B', NULL, '', NULL, 'sys:tenant:plan-assign', NULL, 1, 7, '', NULL, now(), now(), NULL);
-INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (102, 1, '0,1', '租户套餐', 'M', 'TenantPlan', 'tenant-plan', 'system/tenant/plan', NULL, 1, 1, 2, 'el-icon-CollectionTag', NULL, now(), now(), NULL);
+INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (102, 1, '0,1', '租户套餐', 'M', 'TenantPlan', 'tenant-plan', 'system/tenant-plan/index', NULL, 1, 1, 2, 'el-icon-CollectionTag', NULL, now(), now(), NULL);
 INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (10201, 102, '0,1,102', '套餐查询', 'B', NULL, '', NULL, 'sys:tenant-plan:list', NULL, 1, 1, '', NULL, now(), now(), NULL);
 INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (10202, 102, '0,1,102', '套餐新增', 'B', NULL, '', NULL, 'sys:tenant-plan:create', NULL, 1, 2, '', NULL, now(), now(), NULL);
 INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (10203, 102, '0,1,102', '套餐编辑', 'B', NULL, '', NULL, 'sys:tenant-plan:update', NULL, 1, 3, '', NULL, now(), now(), NULL);
@@ -235,7 +235,6 @@ INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_n
 INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (401, 4, '0,4', '基础组件', 'C', '', 'basic', 'Layout', NULL, NULL, 1, 1, 'el-icon-Brush', '', now(), now(), NULL);
 INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (40101, 401, '0,4,401', 'Icons', 'M', 'IconDemo', 'icon-demo', 'demo/component/icons', NULL, 1, 1, 1, 'el-icon-Notification', '', now(), now(), NULL);
 INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (40102, 401, '0,4,401', '拖拽组件', 'M', 'Drag', 'drag', 'demo/component/drag', NULL, NULL, 1, 2, '', '', now(), now(), NULL);
-INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (40103, 401, '0,4,401', '滚动文本', 'M', 'TextScroll', 'text-scroll', 'demo/component/text-scroll', NULL, NULL, 1, 3, '', '', now(), now(), NULL);
 INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (40104, 401, '0,4,401', '字典实时同步', 'M', 'DictSync', 'dict-sync', 'demo/component/dict-sync', NULL, NULL, 1, 4, '', '', now(), now(), NULL);
 INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (402, 4, '0,4', '表单组件', 'C', '', 'form', 'Layout', NULL, NULL, 1, 2, 'el-icon-EditPen', '', now(), now(), NULL);
 INSERT INTO `sys_menu` (`id`, `parent_id`, `tree_path`, `name`, `type`, `route_name`, `route_path`, `component`, `perm`, `keep_alive`, `visible`, `sort`, `icon`, `redirect`, `create_time`, `update_time`, `params`) VALUES (40201, 402, '0,4,402', '富文本编辑器', 'M', 'WangEditor', 'wang-editor', 'demo/component/wang-editor', NULL, 1, 1, 1, '', '', now(), now(), NULL);
@@ -436,7 +435,7 @@ INSERT INTO `sys_role_menu` VALUES (1, 209, 0), (1, 20901, 0), (1, 20902, 0), (1
 -- 代码生成
 INSERT INTO `sys_role_menu` VALUES (1, 301, 0);
 -- 组件封装
-INSERT INTO `sys_role_menu` VALUES (1, 40201, 0), (1, 40202, 0), (1, 40203, 0), (1, 40204, 0), (1, 40205, 0), (1, 40102, 0), (1, 40103, 0), (1, 40402, 0);
+INSERT INTO `sys_role_menu` VALUES (1, 40201, 0), (1, 40202, 0), (1, 40203, 0), (1, 40204, 0), (1, 40205, 0), (1, 40102, 0), (1, 40402, 0);
 -- 功能演示 / 多级菜单
 INSERT INTO `sys_role_menu` VALUES (1, 40101, 0), (1, 40104, 0), (1, 40401, 0), (1, 501, 0), (1, 50101, 0), (1, 5010101, 0), (1, 5010102, 0);
 -- 路由示例
@@ -464,7 +463,7 @@ INSERT INTO `sys_role_menu` VALUES (2, 209, 0), (2, 20901, 0), (2, 20902, 0), (2
 -- 代码生成
 INSERT INTO `sys_role_menu` VALUES (2, 301, 0);
 -- 组件封装
-INSERT INTO `sys_role_menu` VALUES (2, 40201, 0), (2, 40202, 0), (2, 40203, 0), (2, 40204, 0), (2, 40205, 0), (2, 40102, 0), (2, 40103, 0), (2, 40402, 0);
+INSERT INTO `sys_role_menu` VALUES (2, 40201, 0), (2, 40202, 0), (2, 40203, 0), (2, 40204, 0), (2, 40205, 0), (2, 40102, 0), (2, 40402, 0);
 -- 功能演示 / 多级菜单
 INSERT INTO `sys_role_menu` VALUES (2, 40101, 0), (2, 40104, 0), (2, 40401, 0), (2, 501, 0), (2, 50101, 0), (2, 5010101, 0), (2, 5010102, 0);
 -- 路由示例
@@ -497,7 +496,7 @@ INSERT INTO `sys_role_menu` VALUES (13, 209, 1), (13, 20901, 1), (13, 20902, 1),
 -- 代码生成
 INSERT INTO `sys_role_menu` VALUES (13, 301, 1);
 -- 组件封装
-INSERT INTO `sys_role_menu` VALUES (13, 40201, 1), (13, 40202, 1), (13, 40203, 1), (13, 40204, 1), (13, 40205, 1), (13, 40102, 1), (13, 40103, 1), (13, 40402, 1);
+INSERT INTO `sys_role_menu` VALUES (13, 40201, 1), (13, 40202, 1), (13, 40203, 1), (13, 40204, 1), (13, 40205, 1), (13, 40102, 1), (13, 40402, 1);
 -- 功能演示 / 多级菜单
 INSERT INTO `sys_role_menu` VALUES (13, 40101, 1), (13, 40104, 1), (13, 40401, 1), (13, 501, 1), (13, 403, 1), (13, 50101, 1), (13, 5010101, 1), (13, 5010102, 1);
 -- 路由示例
