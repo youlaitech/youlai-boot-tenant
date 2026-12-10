@@ -55,22 +55,6 @@ spring:
           enable: true
     # 邮件发送者
     from: youlaitech@163.com
-  # AI 对话（本环境无默认密钥，默认关闭；演示环境配置见 application-youlai.yml）
-  ai:
-    openai:
-      # 厂商接口地址（OpenAI 兼容根地址）
-      base-url: https://dashscope.aliyuncs.com/compatible-mode/v1
-      # 厂商 API 密钥（本文件入版本库，用环境变量 AI_API_KEY 提供）
-      api-key: ${AI_API_KEY:}
-      chat:
-        options:
-          # 对话模型标识
-          model: qwen3.7-flash
-          # 采样温度，取值 0~1，越小输出越稳定
-          temperature: 0.3
-          # 百炼私有参数：推理模型的思考内容耗时可占整次调用的大头，false 关闭
-          extra-body:
-            enable_thinking: false
   servlet:
     multipart:
       # 单文件大小上限，单一来源绑定 storage.upload.max-file-size
@@ -281,6 +265,19 @@ tenant:
     - gen_table_column # 代码生成字段表（平台共用）
     # Flowable 引擎表(act_*/flw_*)由 TenantAccessHandler 按前缀排除（列名 TENANT_ID_，注入条件会破坏引擎 SQL）
 
+# AI 对话（可选）
+ai:
+  enabled: false # AI 辅助总开关
+  openai:
+    # 百炼 OpenAI 兼容地址；切换服务商时修改
+    base-url: https://dashscope.aliyuncs.com/compatible-mode/v1
+    api-key: "" # 填写服务商 API 密钥
+    chat:
+      model: deepseek-v4.1-flash
+      temperature: 0.3
+      # 百炼扩展参数，切换服务商时按需调整
+      extra-body:
+        "[enable_thinking]": false
 
 # 工作流引擎
 flowable:

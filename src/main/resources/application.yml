@@ -8,13 +8,3 @@ spring:
     import: classpath:codegen.yml
   datasource:
     type: com.alibaba.druid.pool.DruidDataSource
-  ai:
-    model:
-      # 未启用的模型类型默认关闭，环境配置按需开启
-      chat: none
-      embedding: none
-      image: none
-      moderation: none
-      audio:
-        speech: none
-        transcription: none

@@ -6,7 +6,7 @@
 
     <groupId>com.youlai</groupId>
     <artifactId>youlai-boot-tenant</artifactId>
-    <version>4.9.1</version>
+    <version>4.10.0</version>
     <description>基于 Java 17 + SpringBoot 4 + Spring Security 构建的多租户权限管理系统。</description>
 
     <parent>
@@ -28,10 +28,7 @@
         <dynamic-datasource.version>4.3.1</dynamic-datasource.version>
 
         <springdoc.version>3.2.0</springdoc.version>
-        <apishow.version>0.4.0</apishow.version>
-
-        <!-- 接口文档页依赖该版本，低于它时页面会加载失败 -->
-        <swagger.version>2.2.55</swagger.version>
+        <apishow.version>0.4.2</apishow.version>
 
         <mapstruct.version>1.6.3</mapstruct.version>
         <lombok-mapstruct-binding.version>0.2.0</lombok-mapstruct-binding.version>
@@ -69,27 +66,9 @@
 
         <flowable.version>8.0.0</flowable.version>
 
-        <spring-ai.version>2.0.2</spring-ai.version>
-
         <!-- 架构约束测试 -->
         <archunit.version>1.3.0</archunit.version>
     </properties>
-
-    <dependencyManagement>
-        <dependencies>
-            <!-- Spring AI 会带进更低版本，这里统一压回上面指定的版本，否则文档页加载失败 -->
-            <dependency>
-                <groupId>io.swagger.core.v3</groupId>
-                <artifactId>swagger-annotations</artifactId>
-                <version>${swagger.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.swagger.core.v3</groupId>
-                <artifactId>swagger-annotations-jakarta</artifactId>
-                <version>${swagger.version}</version>
-            </dependency>
-        </dependencies>
-    </dependencyManagement>
 
     <dependencies>
         <dependency>
@@ -128,6 +107,11 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-websocket</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-restclient</artifactId>
         </dependency>
 
         <dependency>
@@ -320,19 +304,6 @@
             <groupId>org.flowable</groupId>
             <artifactId>flowable-spring-boot-starter-process</artifactId>
             <version>${flowable.version}</version>
-        </dependency>
-
-        <!-- Spring AI OpenAI 兼容协议（百炼/DeepSeek 等，ChatModel 与 ChatClient 由 starter 按 spring.ai.openai 配置装配） -->
-        <dependency>
-            <groupId>org.springframework.ai</groupId>
-            <artifactId>spring-ai-starter-model-openai</artifactId>
-            <version>${spring-ai.version}</version>
-        </dependency>
-        <!-- ChatClient API：结构化输出、Advisor、可观测性 -->
-        <dependency>
-            <groupId>org.springframework.ai</groupId>
-            <artifactId>spring-ai-client-chat</artifactId>
-            <version>${spring-ai.version}</version>
         </dependency>
 
     </dependencies>

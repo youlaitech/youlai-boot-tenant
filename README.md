@@ -174,19 +174,19 @@ youlai-boot-tenant/
 
 以下功能默认关闭，需要时再开启。
 
-**AI 辅助**：在环境配置中填写密钥，并加上 `spring.ai.model.chat: openai`。
+**AI 辅助**：在当前环境配置中打开开关并填写密钥：
 
 ```yaml
-spring:
-  ai:
-    model:
-      chat: openai
-    openai:
-      base-url: https://dashscope.aliyuncs.com/compatible-mode/v1
-      api-key: ""
-      chat:
-        options:
-          model: qwen3.7-flash
+ai:
+  enabled: true
+  openai:
+    base-url: https://dashscope.aliyuncs.com/compatible-mode/v1
+    api-key: ""
+    chat:
+      model: deepseek-v4.1-flash
+      temperature: 0.3
+      extra-body:
+        "[enable_thinking]": false
 ```
 
 **工作流**：先执行扩展脚本导入菜单、演示角色与发起表单，再在环境配置中打开开关。
